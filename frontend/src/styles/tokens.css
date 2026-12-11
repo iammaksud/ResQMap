@@ -1,0 +1,488 @@
+/* ==========================================================================
+   ResQMap design tokens  (Redesign R1: "Atlas" foundation)
+
+   The design direction in one sentence:
+   a calm, cartographic operations interface. Structure comes from hairline
+   rules, precise type and surface tiers, not from shadows, gradients or
+   rounded boxes. Burgundy is a signal (action, selection, "you are here"),
+   rose is reserved for hazards, and everything else is ink on light neutral.
+
+   How this file is organised
+   1. @theme     raw palette, fonts, radii, shadows, breakpoints
+                 (each becomes a CSS variable AND a Tailwind utility)
+   2. :root      semantic tokens: ink, canvas, surfaces, lines, signals,
+                 type roles, spacing, density, layout, motion, layers
+   3. Density    .density-comfortable / .density-compact scopes
+   4. Legacy     old token names that the current style files still use.
+                 They point at the new tokens and are removed stage by
+                 stage (R2 to R7) as each file is rewritten.
+   ========================================================================== */
+
+@theme {
+  /* ======================================================================
+     1a. Approved palette (unchanged hex values)
+     ====================================================================== */
+  /* ---------- Brand: burgundy ----------
+     600 = Deep Burgundy #781B3D: primary actions, active navigation, links
+     700 = Deep Wine #64152F: hover and pressed states, dark brand panels
+     100 = Soft Blush #F2E1E8: selected and active backgrounds */
+  --color-primary-50: #fbf5f8;
+  --color-primary-100: #f2e1e8;
+  --color-primary-200: #e7c6d3;
+  --color-primary-300: #d49bb2;
+  --color-primary-400: #b8678a;
+  --color-primary-500: #9c2c55;
+  --color-primary-600: #781b3d;
+  --color-primary-700: #64152f;
+  --color-primary-800: #511126;
+  --color-primary-900: #3c0c1c;
+
+  /* ---------- Accent: rose ----------
+     600 = Primary Rose #B74468: Report Hazard, highlights, hazard markers
+     400 = Dusty Rose #C8798D: decorative lines, chart series, quiet markers
+     Used sparingly, never as a second brand colour. */
+  --color-accent-50: #fcf4f6;
+  --color-accent-100: #f8e4ea;
+  --color-accent-200: #efc8d3;
+  --color-accent-300: #dfa3b3;
+  --color-accent-400: #c8798d;
+  --color-accent-500: #c05a79;
+  --color-accent-600: #b74468;
+  --color-accent-700: #9a3354;
+  --color-accent-800: #7c2844;
+  --color-accent-900: #5e1f34;
+
+  /* ---------- Neutrals: cool grey with a hint of lavender ----------
+     100 = Main Background #F4F5F8, 200 = Border #E1E2E9,
+     500 = Secondary Text #777783, 900 = Main Text #24232A */
+  --color-secondary-50: #f9fafc;
+  --color-secondary-100: #f4f5f8;
+  --color-secondary-200: #e1e2e9;
+  --color-secondary-300: #cbcdd7;
+  --color-secondary-400: #a3a5b2;
+  --color-secondary-500: #777783;
+  --color-secondary-600: #5c5c68;
+  --color-secondary-700: #3f3e48;
+  --color-secondary-800: #2f2e36;
+  --color-secondary-900: #24232a;
+
+  /* ---------- Status colours: muted, so they sit calmly next to burgundy ----------
+     600 = the approved colour (fills, borders, dots, icons).
+     700 = text on light backgrounds and solid buttons (meets WCAG AA on white).
+     50 / 100 / 200 = soft backgrounds and borders for alerts and badges. */
+  --color-success-50: #f2f7f4;
+  --color-success-100: #e0ece5;
+  --color-success-200: #c0d7ca;
+  --color-success-300: #97bca7;
+  --color-success-400: #74a087;
+  --color-success-600: #56866d; /* Success */
+  --color-success-700: #456c58;
+  --color-success-800: #375646;
+  --color-success-900: #2a4136;
+
+  --color-warning-50: #fbf6ef;
+  --color-warning-100: #f5e9d7;
+  --color-warning-200: #ebd3b0;
+  --color-warning-300: #ddb582;
+  --color-warning-400: #cf9f63;
+  --color-warning-600: #c18a4a; /* Warning */
+  --color-warning-700: #8f6229;
+  --color-warning-800: #714d21;
+  --color-warning-900: #553a19;
+
+  --color-danger-50: #fcf3f4;
+  --color-danger-100: #f8e1e4;
+  --color-danger-200: #f0c3c9;
+  --color-danger-300: #e399a3;
+  --color-danger-400: #d66d7c;
+  --color-danger-600: #c74757; /* Danger */
+  --color-danger-700: #a63848;
+  --color-danger-800: #852d3a;
+  --color-danger-900: #64222c;
+
+  --color-info-50: #f1f4f9;
+  --color-info-100: #dfe5f0;
+  --color-info-200: #c0cbe0;
+  --color-info-300: #97a8c9;
+  --color-info-400: #7086b3;
+  --color-info-600: #4a6496;
+  --color-info-700: #3c527c;
+  --color-info-800: #304263;
+  --color-info-900: #24324b;
+
+  /* ---------- Surfaces (raw) ---------- */
+  --color-app-bg: #f4f5f8; /* Main Background (approved) */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f9fafc;
+  --color-surface-sunken: #eef0f4;
+  --color-surface-hover: #f5f6f9;
+  --color-surface-selected: #fbf5f8;
+  --color-overlay: rgb(28 22 28 / 0.44);
+
+  /* ---------- Lines (raw) ---------- */
+  --color-border-subtle: #eaebf0;
+  --color-border: #e1e2e9; /* Border (approved) */
+  --color-border-strong: #c9cbd6;
+
+  /* ---------- Text (raw) ---------- */
+  --color-text: #24232a; /* Main Text (approved) */
+  --color-text-body: #3f3e48;
+  --color-text-muted: #777783; /* Secondary Text (approved) */
+  --color-text-subtle: #9a9ba7;
+  --color-text-inverse: #ffffff;
+
+  /* ---------- Wine ink: the dark brand surface ----------
+     Used for the application rail, the auth brand panel and the map's
+     floating toolbar. Deeper than primary-900 so white text sits calmly. */
+  --color-wine-950: #2a0a16;
+  --color-wine-900: #350d1c;
+  --color-wine-800: #431325;
+
+  /* ======================================================================
+     1b. Breakpoints (Tailwind sm: md: lg: xl: 2xl: use these too)
+     Media queries cannot read variables, so style files write the rem
+     values: 30rem 480, 40rem 640, 48rem 768, 64rem 1024, 80rem 1280,
+     96rem 1536. Use only these.
+     ====================================================================== */
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  /* ======================================================================
+     1c. Typefaces: three faces, three strict roles
+     - Display (Instrument Serif): editorial moments only. Hero headline,
+       page titles (h1), the auth brand panel, big empty-state lines.
+       Never for UI text, never below 24px, never bold.
+     - Sans (Geist): every piece of interface text.
+     - Mono (Geist Mono): data. Coordinates, IDs, timestamps, counts,
+       overline labels. Gives the GIS / operations character.
+     Loaded in index.css. Offline, each falls back to a system face.
+     ====================================================================== */
+  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Geist", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+
+  /* ======================================================================
+     1d. Corners: crisp. Controls 6px, containers 8px, dialogs 12px.
+     Pills only for status dots and avatars, never for buttons or cards.
+     ====================================================================== */
+  --radius-xs: 0.125rem; /*  2px: badges, tags, keyboard keys */
+  --radius-sm: 0.25rem; /*  4px: checkboxes, small controls, tooltips */
+  --radius-md: 0.375rem; /*  6px: buttons, inputs, menu items */
+  --radius-lg: 0.5rem; /*  8px: cards, panels, tables */
+  --radius-xl: 0.75rem; /* 12px: dialogs, map panels */
+  --radius-full: 9999px; /* avatars, status dots */
+
+  /* ======================================================================
+     1e. Elevation: only things that FLOAT get a shadow.
+     Cards, tables and panels sit flat on the page and are defined by a
+     1px line. Menus, popovers, dialogs and map panels float.
+     ====================================================================== */
+  --shadow-none: 0 0 #0000;
+  --shadow-xs: 0 1px 1px rgb(29 27 34 / 0.04);
+  --shadow-card: 0 0 #0000; /* flat: cards are drawn with a hairline */
+  --shadow-raised: 0 1px 2px rgb(29 27 34 / 0.04), 0 2px 6px -2px rgb(29 27 34 / 0.06);
+  --shadow-popover: 0 0 0 1px rgb(29 27 34 / 0.06), 0 6px 16px -4px rgb(29 27 34 / 0.12),
+    0 2px 4px -2px rgb(29 27 34 / 0.06);
+  --shadow-overlay: 0 0 0 1px rgb(29 27 34 / 0.05), 0 24px 56px -16px rgb(29 27 34 / 0.28);
+  --shadow-map: 0 0 0 1px rgb(29 27 34 / 0.08), 0 8px 24px -8px rgb(29 27 34 / 0.2);
+  --shadow-primary: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 1px rgb(53 13 28 / 0.2);
+  --shadow-inset: inset 0 1px 1px rgb(29 27 34 / 0.04);
+}
+
+:root {
+  color-scheme: light;
+
+  /* ======================================================================
+     2a. Semantic colour roles
+     New code (R2 onwards) uses ONLY these names, never raw scale steps.
+     ====================================================================== */
+
+  /* Ink: text and icons, from strongest to quietest */
+  --ink-1: var(--color-text); /* headlines, key values */
+  --ink-2: var(--color-text-body); /* body text */
+  --ink-3: var(--color-text-muted); /* labels, captions, meta */
+  --ink-4: var(--color-text-subtle); /* placeholders, disabled */
+  --ink-inverse: #ffffff;
+  --ink-inverse-muted: rgb(255 255 255 / 0.64);
+
+  /* Canvas and surfaces: four tiers, each one step lighter or darker */
+  --canvas: var(--color-app-bg); /* the page behind everything */
+  --surface-1: var(--color-surface); /* cards, tables, panels, inputs */
+  --surface-2: var(--color-surface-muted); /* table heads, panel footers */
+  --surface-3: var(--color-surface-sunken); /* wells: search bars, segmented controls */
+  --surface-hover: var(--color-surface-hover);
+  --surface-selected: var(--color-surface-selected);
+  --surface-brand: var(--color-wine-900); /* rail, auth panel, map toolbar */
+  --surface-brand-raised: var(--color-wine-800);
+
+  /* Lines: the main structural device of this design */
+  --line-1: var(--color-border-subtle); /* rules inside a container */
+  --line-2: var(--color-border); /* container edges */
+  --line-3: var(--color-border-strong); /* input edges */
+  --line-brand: rgb(255 255 255 / 0.1); /* rules on wine surfaces */
+  --line-focus: var(--color-primary-600);
+
+  /* Signals: the only places colour carries meaning */
+  --signal-action: var(--color-primary-600); /* primary buttons, links, active nav */
+  --signal-action-hover: var(--color-primary-700);
+  --signal-action-press: var(--color-primary-800);
+  --signal-action-soft: var(--color-primary-50); /* selected rows, active tab fill */
+  --signal-action-line: var(--color-primary-200);
+  --signal-hazard: var(--color-accent-600); /* hazards only (markers, report CTA) */
+  --signal-hazard-soft: var(--color-accent-50);
+  --signal-resource: var(--color-primary-600);
+
+  /* Status: one hue per meaning. *-ink = text, *-dot = fills, *-soft = background */
+  --status-ok-ink: var(--color-success-700);
+  --status-ok-dot: var(--color-success-600);
+  --status-ok-soft: var(--color-success-50);
+  --status-ok-line: var(--color-success-200);
+
+  --status-warn-ink: var(--color-warning-700);
+  --status-warn-dot: var(--color-warning-600);
+  --status-warn-soft: var(--color-warning-50);
+  --status-warn-line: var(--color-warning-200);
+
+  --status-bad-ink: var(--color-danger-700);
+  --status-bad-dot: var(--color-danger-600);
+  --status-bad-soft: var(--color-danger-50);
+  --status-bad-line: var(--color-danger-200);
+
+  --status-info-ink: var(--color-info-700);
+  --status-info-dot: var(--color-info-600);
+  --status-info-soft: var(--color-info-50);
+  --status-info-line: var(--color-info-200);
+
+  --status-idle-ink: var(--color-secondary-600);
+  --status-idle-dot: var(--color-secondary-400);
+  --status-idle-soft: var(--color-secondary-100);
+  --status-idle-line: var(--color-secondary-200);
+
+  /* ======================================================================
+     2b. Type roles
+     Every text style in the app is one of these roles. Sizes are paired
+     with their own line height and tracking so they always travel together.
+     ====================================================================== */
+
+  /* Display (serif) */
+  --type-hero-size: clamp(2.75rem, 1.9rem + 3.6vw, 4.75rem); /* 44-76px */
+  --type-hero-leading: 1;
+  --type-hero-tracking: -0.012em;
+
+  --type-title-size: clamp(2rem, 1.7rem + 1.2vw, 2.75rem); /* 32-44px page titles */
+  --type-title-leading: 1.05;
+  --type-title-tracking: 0;
+
+  /* Sans */
+  --type-headline-size: 1.375rem; /* 22px: section headlines */
+  --type-headline-leading: 1.25;
+  --type-headline-tracking: -0.018em;
+
+  --type-heading-size: 1.0625rem; /* 17px: panel and card titles */
+  --type-heading-leading: 1.35;
+  --type-heading-tracking: -0.011em;
+
+  --type-body-size: 0.9375rem; /* 15px: reading text */
+  --type-body-leading: 1.6;
+
+  --type-ui-size: 0.875rem; /* 14px: buttons, inputs, nav, tables */
+  --type-ui-leading: 1.43;
+
+  --type-small-size: 0.8125rem; /* 13px: meta lines, help text */
+  --type-small-leading: 1.4;
+
+  --type-micro-size: 0.75rem; /* 12px: badges, captions */
+  --type-micro-leading: 1.33;
+
+  /* Mono */
+  --type-label-size: 0.6875rem; /* 11px: overline labels (uppercase mono) */
+  --type-label-tracking: 0.08em;
+
+  --type-data-size: 0.8125rem; /* 13px: coordinates, IDs, timestamps */
+
+  --type-metric-size: clamp(2rem, 1.8rem + 0.8vw, 2.5rem); /* 32-40px KPI numbers */
+  --type-metric-leading: 1;
+  --type-metric-tracking: -0.03em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* ======================================================================
+     2c. Space: 4px grid, plus three rhythm sizes for page composition
+     ====================================================================== */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 0.125rem; /*  2px */
+  --space-1: 0.25rem; /*  4px */
+  --space-1-5: 0.375rem; /*  6px */
+  --space-2: 0.5rem; /*  8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-7: 1.75rem; /* 28px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+  --space-20: 5rem; /* 80px */
+  --space-24: 6rem; /* 96px */
+
+  /* Rhythm: distance between blocks, regions and page sections */
+  --rhythm-block: var(--space-6); /* between related blocks */
+  --rhythm-region: var(--space-10); /* between regions of one page */
+  --rhythm-section: clamp(4rem, 3rem + 4vw, 7rem); /* between public page sections */
+
+  /* ======================================================================
+     2d. Density: control and row sizes. Overridden by the density scopes
+     below, so the same component is roomy on public pages and tight in
+     the admin console without a second set of classes.
+     ====================================================================== */
+  --control-h-sm: 2rem; /* 32px */
+  --control-h: 2.25rem; /* 36px: default buttons and inputs */
+  --control-h-lg: 2.75rem; /* 44px: hero and auth actions */
+  --control-px: 0.875rem; /* 14px: horizontal padding inside controls */
+  --row-h: 3.25rem; /* 52px: table rows */
+  --cell-px: 1rem; /* 16px: table cell padding */
+  --panel-pad: 1.25rem; /* 20px: card and panel padding */
+
+  /* ======================================================================
+     2e. Layout: shell and containers
+     ====================================================================== */
+  --header-h: 3.5rem; /* 56px: top bar */
+  --rail-w: 15rem; /* 240px: application side navigation */
+  --rail-w-collapsed: 4rem; /* 64px: icon-only rail on tablets */
+  --map-panel-w: 24rem; /* 384px: map search and results panel */
+  --map-detail-w: 26rem; /* 416px: map details drawer */
+
+  --container-max: 75rem; /* 1200px: public pages */
+  --container-wide: 90rem; /* 1440px: workspace and console */
+  --container-content: 60rem; /* 960px: detail pages */
+  --container-narrow: 45rem; /* 720px: reporting workflow, reading */
+  --container-form: 25rem; /* 400px: login and register forms */
+  --page-gutter: var(--space-4);
+  --measure: 66ch; /* comfortable reading line length */
+
+  /* ======================================================================
+     2f. Icons: one set, 24px grid, 1.5 stroke (components/common/Icon.jsx)
+     ====================================================================== */
+  --icon-xs: 0.875rem; /* 14px: badges, dense tables */
+  --icon-sm: 1rem; /* 16px: buttons, inputs */
+  --icon-md: 1.125rem; /* 18px: navigation */
+  --icon-lg: 1.25rem; /* 20px: panel headers */
+  --icon-xl: 1.5rem; /* 24px: empty states */
+  --icon-stroke: 1.5;
+
+  /* ======================================================================
+     2g. Focus, motion, layers
+     ====================================================================== */
+  --focus-ring: 0 0 0 2px var(--surface-1), 0 0 0 4px rgb(120 27 61 / 0.55);
+  --focus-ring-inset: inset 0 0 0 1px var(--color-primary-600), 0 0 0 3px rgb(120 27 61 / 0.14);
+  --focus-ring-danger: inset 0 0 0 1px var(--color-danger-600), 0 0 0 3px rgb(199 71 87 / 0.16);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --duration-fast: 120ms; /* colour changes */
+  --duration-base: 180ms; /* menus, small movements */
+  --duration-slow: 260ms; /* drawers, dialogs */
+  --transition-fast: var(--duration-fast) var(--ease-standard);
+  --transition-base: var(--duration-base) var(--ease-standard);
+  --transition-colors:
+    color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 1000; /* top bar (Leaflet panes go up to 700) */
+  --z-map-overlay: 1100;
+  --z-dropdown: 1500;
+  --z-modal: 2000;
+  --z-toast: 2500;
+  --z-tooltip: 3000;
+
+  /* ======================================================================
+     4. Legacy names (do not use in new code)
+     The current component, navigation and page style files still read
+     these. Each one now points at the new foundation, so those files
+     pick up the new look until they are rewritten in R2 to R7.
+     ====================================================================== */
+  --font-size-2xs: var(--type-label-size);
+  --font-size-xs: var(--type-micro-size);
+  --font-size-sm: var(--type-ui-size);
+  --font-size-base: var(--type-body-size);
+  --font-size-md: 1rem;
+  --font-size-lg: var(--type-heading-size);
+  --font-size-xl: 1.1875rem;
+  --font-size-2xl: var(--type-headline-size);
+  --font-size-3xl: var(--type-title-size);
+  --font-size-display: var(--type-hero-size);
+  --font-size-metric: var(--type-metric-size);
+
+  --font-weight-normal: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --font-weight-bold: var(--weight-semibold); /* the new system has no bold */
+
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-normal: var(--type-body-leading);
+  --line-height-relaxed: 1.7;
+
+  --tracking-tighter: -0.01em; /* was used on serif titles too */
+  --tracking-tight: -0.015em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+  --tracking-wider: var(--type-label-tracking);
+
+  --control-height-sm: var(--control-h-sm);
+  --control-height: var(--control-h);
+  --control-height-lg: var(--control-h-lg);
+  --navbar-height: var(--header-h);
+  --sidebar-width: var(--rail-w);
+
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --border-accent-width: 2px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page-gutter: var(--space-6);
+  }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --page-gutter: var(--space-10);
+  }
+}
+
+/* ==========================================================================
+   3. Density scopes
+   Put one class on a layout's root element (R3 does this):
+   public pages = comfortable, user workspace = default (no class),
+   admin console = compact. Everything inside follows automatically.
+   ========================================================================== */
+.density-comfortable {
+  --control-h: 2.5rem; /* 40px */
+  --control-px: 1rem;
+  --row-h: 3.5rem;
+  --cell-px: 1.25rem;
+  --panel-pad: 1.5rem;
+}
+
+.density-compact {
+  --control-h: 2rem; /* 32px */
+  --control-h-sm: 1.75rem; /* 28px */
+  --control-px: 0.75rem;
+  --row-h: 2.75rem; /* 44px */
+  --cell-px: 0.75rem;
+  --panel-pad: 1rem;
+}

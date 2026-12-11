@@ -1,0 +1,931 @@
+/* ==========================================================================
+   ResQMap hazard reporting, details, verification, My Reports, updates
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Shared page spacing for the hazard pages ---------- */
+  .hazard-reports-page,
+  .hazard-details-page,
+  .report-hazard-page,
+  .my-reports-page,
+  .update-hazard-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  /* Lets wide content (maps, tables) shrink instead of pushing the page sideways */
+  .hazard-reports-page > *,
+  .hazard-details-page > *,
+  .report-hazard-page > *,
+  .my-reports-page > *,
+  .update-hazard-page > * {
+    min-width: 0;
+  }
+
+  .hazard-reports-page .page-header,
+  .hazard-details-page .page-header,
+  .report-hazard-page .page-header,
+  .my-reports-page .page-header,
+  .update-hazard-page .page-header {
+    margin-bottom: 0;
+  }
+
+  /* "← Back to ..." link above a page title */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: flex-start;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .back-link:hover {
+    color: var(--color-primary-700);
+  }
+
+  /* ---------- Hazard category colours (pins, symbols, photo placeholders) ---------- */
+  .hazard-cat-default {
+    --cat-color: var(--color-accent-600);
+    --cat-soft: var(--color-accent-50);
+  }
+
+  .hazard-cat-flooded-road {
+    --cat-color: #0369a1;
+    --cat-soft: #e0f2fe;
+  }
+
+  .hazard-cat-blocked-route {
+    --cat-color: #b45309;
+    --cat-soft: #fef3c7;
+  }
+
+  .hazard-cat-damaged-bridge {
+    --cat-color: #78350f;
+    --cat-soft: #f5ede4;
+  }
+
+  .hazard-cat-fire {
+    --cat-color: #dc2626;
+    --cat-soft: #fee2e2;
+  }
+
+  .hazard-cat-unsafe-area {
+    --cat-color: #a21caf;
+    --cat-soft: #fae8ff;
+  }
+
+  /* Hazard pins use the resource pin shape with a dark outline, so they stand out */
+  .resource-pin.hazard-pin {
+    border-color: var(--color-secondary-900);
+  }
+
+  /* ---------- Form extras: textarea counter, disabled label buttons ---------- */
+  .form-textarea-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .form-textarea-message {
+    min-width: 0;
+  }
+
+  .form-textarea-message p,
+  .form-count {
+    margin: 0;
+  }
+
+  .form-count {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .form-count.is-under {
+    color: var(--color-warning-700);
+  }
+
+  .form-count.is-over {
+    color: var(--color-danger-700);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  label.btn.is-disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* ---------- Location picker (components/map/LocationPicker.jsx) ---------- */
+  .location-picker:focus {
+    outline: none;
+  }
+
+  .location-picker .form-help,
+  .location-picker .form-label,
+  .location-picker .form-error {
+    margin: 0;
+  }
+
+  .location-picker-frame {
+    position: relative;
+    isolation: isolate; /* keeps Leaflet's layers under the sticky navbar */
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .location-picker.is-invalid .location-picker-frame {
+    border-color: var(--color-danger-600);
+    box-shadow: 0 0 0 1px var(--color-danger-600);
+  }
+
+  .location-picker:focus-visible .location-picker-frame {
+    box-shadow: var(--focus-ring);
+  }
+
+  .location-picker-map {
+    width: 100%;
+    height: 18rem;
+    cursor: crosshair;
+  }
+
+  @media (min-width: 48rem) {
+    .location-picker-map {
+      height: 22rem;
+    }
+  }
+
+  .location-picker-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .location-picker-value {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+  }
+
+  .location-picker-value-label {
+    color: var(--color-text-muted);
+  }
+
+  .location-picker-geo-error {
+    color: var(--color-warning-800);
+  }
+
+  /* ---------- Photo upload (components/hazards/ImageUploadField.jsx) ---------- */
+  .image-upload .form-label,
+  .image-upload .form-help,
+  .image-upload .form-error {
+    margin: 0;
+  }
+
+  .image-upload-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-4);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-muted);
+    text-align: center;
+  }
+
+  .image-upload.is-invalid .image-upload-drop,
+  .image-upload.is-invalid .image-upload-preview {
+    border-color: var(--color-danger-600);
+  }
+
+  .image-upload-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .image-upload-hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  /* The real file box is hidden; its label (styled as a button) shows the focus ring */
+  .image-upload-input:focus-visible + .btn {
+    box-shadow: var(--focus-ring);
+  }
+
+  .image-upload-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-muted);
+  }
+
+  .image-upload-thumb {
+    width: 7rem;
+    height: 5.25rem;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    background-color: var(--color-secondary-100);
+  }
+
+  .image-upload-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 10rem;
+  }
+
+  .image-upload-name {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .image-upload-size {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  /* ---------- Report Hazard form (components/hazards/HazardReportForm.jsx) ---------- */
+  .hazard-report-form {
+    border-top: 3px solid var(--color-accent-600);
+  }
+
+  .hazard-report-form-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .hazard-form-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .hazard-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .hazard-form-section + .hazard-form-section {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .hazard-form-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+
+  .hazard-form-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-primary-600);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .hazard-report-form-footer {
+    align-items: center;
+  }
+
+  /* Phones: Submit on top and full width, Cancel underneath */
+  @media (max-width: 39.99rem) {
+    .hazard-report-form-footer {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .hazard-report-form-footer .btn {
+      width: 100%;
+    }
+  }
+
+  /* ---------- Report submitted message (pages/user/ReportHazardPage.jsx) ---------- */
+  .report-success {
+    border-top: 3px solid var(--color-success-600);
+  }
+
+  .report-success-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .report-success-body {
+      padding: var(--space-10) var(--space-8);
+    }
+  }
+
+  .report-success-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-success-50);
+    color: var(--color-success-700);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .report-success-title,
+  .report-success-text {
+    margin: 0;
+  }
+
+  .report-success-text {
+    color: var(--color-text-muted);
+  }
+
+  .report-success-summary,
+  .summary-list {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    text-align: left;
+  }
+
+  .report-success-summary {
+    max-width: 36rem;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-muted);
+  }
+
+  .report-success-summary > div,
+  .summary-list > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .report-success-summary dt,
+  .summary-list dt {
+    color: var(--color-text-muted);
+  }
+
+  .report-success-summary dd,
+  .summary-list dd {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .report-success-description {
+    width: 100%;
+    max-width: 36rem;
+    margin: 0;
+    color: var(--color-text-body);
+    font-size: var(--font-size-sm);
+    text-align: left;
+  }
+
+  .report-success .alert {
+    width: 100%;
+    max-width: 36rem;
+    text-align: left;
+  }
+
+  .report-success-actions {
+    justify-content: center;
+  }
+
+  /* ---------- Filter panel (components/hazards/HazardFilterPanel.jsx) ---------- */
+  .hazard-filter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .hazard-filter-fields {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    align-items: end;
+  }
+
+  @media (min-width: 40rem) {
+    .hazard-filter-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hazard-filter-fields {
+      grid-template-columns: repeat(2, minmax(0, 16rem)) auto;
+    }
+  }
+
+  .hazard-filter-reset .btn {
+    width: 100%;
+  }
+
+  @media (min-width: 64rem) {
+    .hazard-filter-reset .btn {
+      width: auto;
+    }
+  }
+
+  .hazard-filter-count {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .hazard-filter-count strong {
+    color: var(--color-text);
+  }
+
+  /* ---------- Hazard list table extras (components/hazards/HazardList.jsx) ---------- */
+  .hazard-list-votes {
+    display: inline-flex;
+    gap: var(--space-3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hazard-list-buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  @media (max-width: 63.99rem) {
+    .hazard-list-buttons {
+      display: flex;
+    }
+
+    .hazard-list-buttons .btn {
+      flex: 1 1 8rem;
+    }
+  }
+
+  /* ---------- Hazard details page (pages/public/HazardDetailsPage.jsx) ---------- */
+  /* Phones and tablets: one column. Desktop: details on the left, map and votes on the right. */
+  .hazard-details-layout {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .hazard-details-layout {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+
+  .hazard-details-main,
+  .hazard-details-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .hazard-details {
+    border-top: 3px solid var(--color-accent-600);
+  }
+
+  .hazard-details-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .hazard-details-top {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .hazard-details-kicker {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hazard-details-title {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-2xl);
+  }
+
+  .hazard-details-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .hazard-details-subtitle {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-base);
+  }
+
+  .hazard-details-description {
+    margin: 0;
+    color: var(--color-text-body);
+    white-space: pre-line;
+  }
+
+  /* Facts list: 1 column on phones, 2 from 640px */
+  .hazard-details-list {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-muted);
+  }
+
+  @media (min-width: 40rem) {
+    .hazard-details-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hazard-details-reporter {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .hazard-details-list dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .hazard-details-list dd {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .reporter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .reporter > span:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .reporter-name {
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .reporter-meta {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+  }
+
+  /* Photo gallery: 1 column on phones, 2 from 480px */
+  .hazard-gallery {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 30rem) {
+    .hazard-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .hazard-gallery-item {
+    margin: 0;
+  }
+
+  .hazard-gallery-image,
+  .hazard-gallery-placeholder {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+  }
+
+  .hazard-gallery-placeholder {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: 1px dashed var(--cat-color);
+    background-color: var(--cat-soft);
+    color: var(--cat-color);
+  }
+
+  .hazard-gallery-placeholder-symbol {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .hazard-gallery-placeholder-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hazard-gallery-item figcaption {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  /* Small map on the details page */
+  .hazard-details-map-card {
+    isolation: isolate; /* keeps Leaflet's layers under the sticky navbar */
+  }
+
+  .hazard-details-map {
+    width: 100%;
+    height: 16rem;
+  }
+
+  @media (min-width: 64rem) {
+    .hazard-details-map {
+      height: 18rem;
+    }
+  }
+
+  /* ---------- Community verification (components/hazards/VerificationButtons.jsx) ---------- */
+  .verification-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .verification-intro,
+  .verification-note {
+    margin: 0;
+  }
+
+  .verification-note {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .verification-counts {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  .verification-count {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  .verification-count dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .verification-count dd {
+    margin: var(--space-1) 0 0;
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .verification-count-confirm {
+    background-color: var(--color-success-50);
+  }
+
+  .verification-count-confirm dd {
+    color: var(--color-success-700);
+  }
+
+  .verification-count-flag {
+    background-color: var(--color-danger-50);
+  }
+
+  .verification-count-flag dd {
+    color: var(--color-danger-700);
+  }
+
+  .verification-actions {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 30rem) and (max-width: 63.99rem) {
+    .verification-actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .verification-actions .btn {
+    width: 100%;
+  }
+
+  .verification-flag-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-danger-200);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-danger-50);
+  }
+
+  /* ---------- Update history (components/hazards/ReportUpdateTimeline.jsx) ---------- */
+  .report-updates-empty {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: flex;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Vertical line joining the dots */
+  .timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    bottom: 0;
+    left: 0.4375rem;
+    width: 2px;
+    background-color: var(--color-border);
+  }
+
+  .timeline-dot {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    border: 3px solid var(--color-surface);
+    border-radius: var(--radius-full);
+    background-color: var(--color-primary-600);
+    box-shadow: 0 0 0 1px var(--color-primary-200);
+  }
+
+  .timeline-item.is-new .timeline-dot {
+    background-color: var(--color-success-600);
+  }
+
+  .timeline-content {
+    min-width: 0;
+  }
+
+  .timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .timeline-author {
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .timeline-note {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-body);
+    font-size: var(--font-size-sm);
+    white-space: pre-line;
+  }
+
+  /* ---------- Update Hazard page (pages/user/UpdateHazardPage.jsx) ---------- */
+  .update-hazard-layout {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .update-hazard-layout {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+
+  .update-hazard-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  /* On phones and tablets the summary comes first, so people see which report they are updating */
+  @media (max-width: 63.99rem) {
+    .update-hazard-summary {
+      order: -1;
+    }
+  }
+
+  .update-hazard-summary .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .update-hazard-description {
+    margin: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-body);
+    font-size: var(--font-size-sm);
+  }
+
+  .hazard-update-form .form {
+    gap: var(--space-4);
+  }
+
+  .hazard-update-intro,
+  .hazard-update-form .form-help {
+    margin: 0;
+  }
+}

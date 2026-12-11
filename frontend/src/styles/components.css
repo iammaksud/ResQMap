@@ -1,0 +1,1913 @@
+/* ==========================================================================
+   ResQMap shared components  (Redesign R2, built on the R1 "Atlas" tokens)
+
+   1. Page frame (legacy layout classes, replaced in R3)
+   2. Page header          components/common/PageHeader.jsx
+   3. Buttons              components/common/Button.jsx and .btn links
+   4. Forms                Input.jsx, Select.jsx, TextArea.jsx, checkboxes,
+                           password field, search field, counters
+   5. Filters              .chip, .segmented
+   6. Cards and panels     .card, .panel, .dl (key / value rows)
+   7. Statistic card       components/admin/StatCard.jsx
+   8. Tables               .table-wrapper, .table, row actions
+   9. Badges               components/common/Badge.jsx, status badges
+   10. Alerts              components/common/Alert.jsx
+   11. Loading, empty and error states
+   12. Dialogs             components/common/Modal.jsx, ConfirmDialog.jsx
+   13. Pagination          components/common/Pagination.jsx
+   14. Accessibility helpers
+
+   This file is loaded AFTER the page style files (see index.css), so these
+   shared rules win over older copies of the same classes in those files.
+   ========================================================================== */
+
+@layer components {
+  /* ------------------------------------------------------------------------
+     1. Page frame (legacy: R3 replaces these with the layout families)
+     ------------------------------------------------------------------------ */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--canvas);
+  }
+
+  .app-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .app-body {
+      flex-direction: row;
+    }
+  }
+
+  .app-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .container-page {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .page {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-6) var(--page-gutter);
+  }
+
+  @media (min-width: 48rem) {
+    .page {
+      padding-block: var(--space-8);
+    }
+  }
+
+  .text-muted {
+    color: var(--ink-3);
+  }
+
+  .text-small {
+    font-size: var(--type-ui-size);
+  }
+
+  .grid-cards {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 40rem) {
+    .grid-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .grid-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Page header: mono eyebrow with a tick, serif title, quiet subtitle,
+        actions aligned to the title's baseline on wide screens
+     ------------------------------------------------------------------------ */
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5) var(--space-8);
+    margin-bottom: var(--space-8);
+  }
+
+  .page-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 48rem;
+  }
+
+  .page-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--signal-action);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .page-eyebrow::before {
+    content: "";
+    width: 1rem;
+    height: 1px;
+    background-color: currentColor;
+  }
+
+  .page-title {
+    margin: 0;
+    color: var(--ink-1);
+    font-family: var(--font-display);
+    font-size: var(--type-title-size);
+    font-weight: var(--weight-regular);
+    line-height: var(--type-title-leading);
+    letter-spacing: var(--type-title-tracking);
+  }
+
+  .page-subtitle {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--ink-3);
+    font-size: var(--type-body-size);
+    line-height: 1.55;
+  }
+
+  .page-header-actions {
+    gap: var(--space-2);
+  }
+
+  @media (max-width: 39.99rem) {
+    .page-header-actions {
+      width: 100%;
+    }
+
+    .page-header-actions > .btn {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Buttons
+     One shape for every button: 6px corners, medium weight, 16px icons
+     with an 8px gap. Height follows the density of the page.
+     Hierarchy: primary (one per view) > secondary > ghost / link.
+     ------------------------------------------------------------------------ */
+  .btn {
+    --btn-bg: transparent;
+    --btn-fg: var(--ink-1);
+    --btn-border: transparent;
+    --btn-bg-hover: var(--surface-hover);
+    --btn-fg-hover: var(--btn-fg);
+    --btn-border-hover: var(--btn-border);
+    --btn-bg-active: var(--surface-3);
+    --btn-shadow: 0 0 #0000;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control-h);
+    min-height: 0;
+    padding: 0 var(--control-px);
+    border: 1px solid var(--btn-border);
+    border-radius: var(--radius-md);
+    background-color: var(--btn-bg);
+    box-shadow: var(--btn-shadow);
+    color: var(--btn-fg);
+    font-family: var(--font-sans);
+    font-size: var(--type-ui-size);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    letter-spacing: -0.006em;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: var(--transition-colors);
+  }
+
+  .btn:hover {
+    border-color: var(--btn-border-hover);
+    background-color: var(--btn-bg-hover);
+    color: var(--btn-fg-hover);
+    text-decoration: none;
+  }
+
+  .btn:active {
+    background-color: var(--btn-bg-active);
+  }
+
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: var(--btn-shadow), var(--focus-ring);
+  }
+
+  /* Icons inside buttons: 16px, pulled 2px towards the edge so the text
+     stays optically centred */
+  .btn > svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    stroke-width: var(--icon-stroke);
+  }
+
+  .btn > svg:first-child:not(:only-child) {
+    margin-left: -0.125rem;
+  }
+
+  .btn > svg:last-child:not(:only-child) {
+    margin-right: -0.125rem;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"],
+  .btn.is-disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  /* Loading: the button keeps its width, the spinner takes the icon's place */
+  .btn[aria-busy="true"] {
+    opacity: 0.85;
+    cursor: progress;
+  }
+
+  /* Primary: the one main action of a view */
+  .btn-primary {
+    --btn-bg: var(--signal-action);
+    --btn-fg: var(--ink-inverse);
+    --btn-bg-hover: var(--signal-action-hover);
+    --btn-bg-active: var(--signal-action-press);
+    --btn-shadow: var(--shadow-primary);
+  }
+
+  /* Secondary: white with a fine border. Cancel, Back, Filter, View */
+  .btn-secondary {
+    --btn-bg: var(--surface-1);
+    --btn-fg: var(--ink-1);
+    --btn-border: var(--line-3);
+    --btn-bg-hover: var(--surface-2);
+    --btn-border-hover: var(--color-secondary-400);
+    --btn-bg-active: var(--surface-3);
+    --btn-shadow: var(--shadow-xs);
+  }
+
+  /* Outline: burgundy text on a fine burgundy border. A brand-coloured
+     second action next to a primary button, used sparingly. */
+  .btn-outline {
+    --btn-bg: transparent;
+    --btn-fg: var(--signal-action);
+    --btn-border: var(--signal-action-line);
+    --btn-bg-hover: var(--signal-action-soft);
+    --btn-fg-hover: var(--signal-action-hover);
+    --btn-border-hover: var(--color-primary-300);
+    --btn-bg-active: var(--color-primary-100);
+  }
+
+  /* Ghost: no frame. Toolbar actions, "Reset", "Clear" */
+  .btn-ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--ink-2);
+    --btn-bg-hover: var(--surface-3);
+    --btn-fg-hover: var(--ink-1);
+    --btn-bg-active: var(--color-secondary-200);
+  }
+
+  /* Accent: hazard actions only (Report a Hazard, Submit report).
+     A deep rose, so it reads as part of the wine family rather than a
+     second bright brand colour. Pages show it beside a primary button
+     only when the two actions are genuinely equal. */
+  .btn-accent {
+    --btn-bg: var(--color-accent-700);
+    --btn-fg: var(--ink-inverse);
+    --btn-bg-hover: var(--color-accent-800);
+    --btn-bg-active: var(--color-accent-900);
+    --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 1px rgb(94 31 52 / 0.2);
+  }
+
+  /* Danger: destructive actions (Delete, Remove, Suspend) */
+  .btn-danger {
+    --btn-bg: var(--color-danger-700);
+    --btn-fg: var(--ink-inverse);
+    --btn-bg-hover: var(--color-danger-800);
+    --btn-bg-active: var(--color-danger-900);
+    --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 1px rgb(100 34 44 / 0.2);
+  }
+
+  .btn-danger:focus-visible {
+    box-shadow: var(--btn-shadow), 0 0 0 2px var(--surface-1), 0 0 0 4px rgb(199 71 87 / 0.55);
+  }
+
+  /* Quiet destructive action: red text, no fill (row actions) */
+  .btn-danger-ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--status-bad-ink);
+    --btn-bg-hover: var(--status-bad-soft);
+    --btn-fg-hover: var(--color-danger-800);
+    --btn-bg-active: var(--color-danger-100);
+  }
+
+  /* Success: positive confirmations (Verify, Confirm hazard).
+     Uses the 700 shade so white text meets WCAG AA. */
+  .btn-success {
+    --btn-bg: var(--color-success-700);
+    --btn-fg: var(--ink-inverse);
+    --btn-bg-hover: var(--color-success-800);
+    --btn-bg-active: var(--color-success-900);
+    --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 1px rgb(42 65 54 / 0.2);
+  }
+
+  /* Inverse: white button on dark wine surfaces */
+  .btn-inverse {
+    --btn-bg: var(--surface-1);
+    --btn-fg: var(--color-wine-900);
+    --btn-bg-hover: var(--color-primary-50);
+    --btn-fg-hover: var(--color-wine-950);
+    --btn-bg-active: var(--color-primary-100);
+  }
+
+  /* Link: text-only action that still behaves like a button
+     ("View all reports", "Clear filters") */
+  .btn-link {
+    --btn-fg: var(--signal-action);
+    --btn-bg-hover: transparent;
+    --btn-fg-hover: var(--signal-action-hover);
+    --btn-bg-active: transparent;
+    height: auto;
+    padding: 0;
+    gap: var(--space-1-5);
+  }
+
+  .btn-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  /* Sizes */
+  .btn-sm {
+    height: var(--control-h-sm);
+    padding: 0 0.625rem;
+    gap: var(--space-1-5);
+    font-size: var(--type-small-size);
+  }
+
+  .btn-lg {
+    height: var(--control-h-lg);
+    padding: 0 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .btn-link.btn-sm,
+  .btn-link.btn-lg {
+    height: auto;
+    padding: 0;
+  }
+
+  /* Square icon-only button. Always give it an aria-label. */
+  .btn-icon {
+    width: var(--control-h);
+    padding: 0;
+  }
+
+  .btn-icon.btn-sm {
+    width: var(--control-h-sm);
+  }
+
+  .btn-icon.btn-lg {
+    width: var(--control-h-lg);
+  }
+
+  .btn-icon > svg:first-child {
+    margin: 0;
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Forms
+     Labels sit above fields. Fields are white with a fine grey border that
+     turns burgundy with a soft halo on focus, red when invalid.
+     ------------------------------------------------------------------------ */
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+  }
+
+  .form-row {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 40rem) {
+    .form-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* A titled group of fields inside a long form */
+  .form-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line-1);
+  }
+
+  .form-section:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .form-section-title {
+    margin: 0;
+    color: var(--ink-1);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-semibold);
+  }
+
+  .form-label {
+    color: var(--ink-1);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+
+  .form-label-required::after {
+    content: "*";
+    margin-left: 0.1875rem;
+    color: var(--status-bad-ink);
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    display: block;
+    width: 100%;
+    height: var(--control-h);
+    min-height: 0;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line-3);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-1);
+    box-shadow: var(--shadow-inset);
+    color: var(--ink-1);
+    font-size: var(--type-ui-size);
+    line-height: 1.4;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .form-input:hover,
+  .form-select:hover,
+  .form-textarea:hover {
+    border-color: var(--color-secondary-400);
+  }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    outline: none;
+    border-color: var(--signal-action);
+    box-shadow: 0 0 0 3px rgb(120 27 61 / 0.12);
+  }
+
+  .form-input:disabled,
+  .form-select:disabled,
+  .form-textarea:disabled,
+  .form-input[readonly] {
+    border-color: var(--line-2);
+    background-color: var(--surface-3);
+    box-shadow: none;
+    color: var(--ink-3);
+  }
+
+  .form-input:disabled,
+  .form-select:disabled,
+  .form-textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  .form-input.is-invalid,
+  .form-select.is-invalid,
+  .form-textarea.is-invalid,
+  .form-input[aria-invalid="true"],
+  .form-select[aria-invalid="true"],
+  .form-textarea[aria-invalid="true"] {
+    border-color: var(--status-bad-dot);
+  }
+
+  .form-input.is-invalid:focus,
+  .form-select.is-invalid:focus,
+  .form-textarea.is-invalid:focus,
+  .form-input[aria-invalid="true"]:focus,
+  .form-select[aria-invalid="true"]:focus,
+  .form-textarea[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(199 71 87 / 0.14);
+  }
+
+  /* Phones: 16px text so iOS does not zoom into the field */
+  @media (max-width: 47.99rem) {
+    .form-input,
+    .form-select,
+    .form-textarea {
+      font-size: 1rem;
+    }
+  }
+
+  .form-textarea {
+    height: auto;
+    min-height: 7.5rem;
+    padding: 0.625rem 0.75rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  /* Native select with the icon set's chevron */
+  .form-select {
+    padding-right: 2.25rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777783' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  /* Date and time fields: same height, calmer picker icon */
+  .form-input::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  .form-help,
+  .form-error {
+    margin: 0;
+    font-size: var(--type-micro-size);
+    line-height: 1.45;
+  }
+
+  .form-help {
+    color: var(--ink-3);
+  }
+
+  /* Error message with the icon set's alert mark in front */
+  .form-error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    color: var(--status-bad-ink);
+    font-weight: var(--weight-medium);
+  }
+
+  .form-error::before {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: 0.0625rem;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.25h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.25h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  /* ---------- Field with a leading icon (search, location) ---------- */
+  .input-affix {
+    position: relative;
+    display: block;
+  }
+
+  .input-affix-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    color: var(--ink-4);
+    pointer-events: none;
+  }
+
+  /* Room for the icon, only when there is one */
+  .input-affix-icon ~ .form-input {
+    padding-left: 2.25rem;
+  }
+
+  .input-affix:focus-within .input-affix-icon {
+    color: var(--ink-2);
+  }
+
+  /* Button inside the right edge of a field (clear, show password) */
+  .input-affix-action {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--control-h) - 0.5rem);
+    height: calc(var(--control-h) - 0.5rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--ink-3);
+    transition: var(--transition-colors);
+  }
+
+  .input-affix-action:hover {
+    background-color: var(--surface-3);
+    color: var(--ink-1);
+  }
+
+  .input-affix-action:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .input-affix-action:disabled {
+    color: var(--ink-4);
+    background-color: transparent;
+  }
+
+  .input-affix-has-action .form-input {
+    padding-right: calc(var(--control-h) - 0.125rem);
+  }
+
+  /* Hide the browser's own search clear button: we draw our own */
+  .form-input[type="search"]::-webkit-search-cancel-button,
+  .form-input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* ---------- Password field (Input.jsx with showToggle) ---------- */
+  .password-field {
+    position: relative;
+  }
+
+  .form-input-with-toggle {
+    padding-right: calc(var(--control-h) - 0.125rem);
+  }
+
+  /* ---------- Textarea footer: message on the left, counter on the right ---------- */
+  .form-textarea-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .form-textarea-footer:has(.form-textarea-message:empty):not(:has(.form-count)) {
+    display: none;
+  }
+
+  .form-textarea-message {
+    min-width: 0;
+  }
+
+  .form-count {
+    margin: 0;
+    flex-shrink: 0;
+    color: var(--ink-4);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+
+  .form-count.is-under {
+    color: var(--status-warn-ink);
+  }
+
+  .form-count.is-over {
+    color: var(--status-bad-ink);
+    font-weight: var(--weight-medium);
+  }
+
+  /* ---------- Checkboxes and radios ----------
+     Drawn by CSS so they match the fields: 16px, 4px corners, burgundy
+     when ticked. Works for any checkbox inside .form-check. */
+  .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--type-ui-size);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .form-check input[type="checkbox"],
+  .form-check input[type="radio"],
+  input[type="checkbox"].form-checkbox {
+    display: inline-grid;
+    place-content: center;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    flex-shrink: 0;
+    border: 1px solid var(--line-3);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-1);
+    box-shadow: var(--shadow-inset);
+    appearance: none;
+    cursor: pointer;
+    transition: var(--transition-colors);
+  }
+
+  .form-check input[type="radio"] {
+    border-radius: var(--radius-full);
+  }
+
+  .form-check input[type="checkbox"]:hover,
+  .form-check input[type="radio"]:hover {
+    border-color: var(--color-secondary-400);
+  }
+
+  .form-check input[type="checkbox"]:checked,
+  input[type="checkbox"].form-checkbox:checked {
+    border-color: var(--signal-action);
+    background-color: var(--signal-action);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.5 4.5 8.5-9.5'/%3E%3C/svg%3E");
+    background-size: 0.75rem;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: none;
+  }
+
+  .form-check input[type="radio"]:checked {
+    border-color: var(--signal-action);
+    box-shadow: inset 0 0 0 3.5px var(--surface-1);
+    background-color: var(--signal-action);
+  }
+
+  .form-check input:focus-visible,
+  input[type="checkbox"].form-checkbox:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .form-check input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Filters
+     ------------------------------------------------------------------------ */
+
+  /* Chip: a compact toggle for filters (categories, statuses).
+     Works on a <button aria-pressed> or a <label> holding a checkbox. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    height: 1.875rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-1);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--transition-colors);
+  }
+
+  .chip:hover {
+    border-color: var(--line-3);
+    color: var(--ink-1);
+  }
+
+  .chip[aria-pressed="true"],
+  .chip.is-active,
+  .chip:has(input:checked) {
+    border-color: var(--signal-action-line);
+    background-color: var(--signal-action-soft);
+    color: var(--signal-action-hover);
+  }
+
+  .chip:focus-visible,
+  .chip:has(input:focus-visible) {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* The checkbox inside a chip is kept for screen readers but not drawn */
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chip-count {
+    color: var(--ink-4);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+  }
+
+  /* Segmented control: 2 to 4 mutually exclusive views
+     (e.g. Resources / Hazards, Map / List) */
+  .segmented {
+    display: inline-flex;
+    padding: 0.1875rem;
+    gap: 0.125rem;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-3);
+  }
+
+  .segmented-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1-5);
+    height: calc(var(--control-h) - 0.375rem);
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: var(--transition-colors);
+  }
+
+  .segmented-option:hover {
+    color: var(--ink-1);
+    text-decoration: none;
+  }
+
+  .segmented-option[aria-pressed="true"],
+  .segmented-option[aria-selected="true"],
+  .segmented-option[aria-current="page"],
+  .segmented-option.is-active {
+    background-color: var(--surface-1);
+    box-shadow:
+      0 0 0 1px rgb(29 27 34 / 0.06),
+      0 1px 2px rgb(29 27 34 / 0.08);
+    color: var(--ink-1);
+  }
+
+  .segmented-option:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+    /* ------------------------------------------------------------------------
+     6. Cards and panels: flat, 1px line, 8px corners, no shadow
+     ------------------------------------------------------------------------ */
+  .card {
+    background-color: var(--surface-1);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding: var(--space-3) var(--panel-pad);
+    border-bottom: 1px solid var(--line-1);
+  }
+
+  .card-title {
+    margin: 0;
+    color: var(--ink-1);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-semibold);
+    line-height: 1.35;
+    letter-spacing: -0.006em;
+  }
+
+  .card-body {
+    padding: var(--panel-pad);
+  }
+
+  .card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--panel-pad);
+    border-top: 1px solid var(--line-1);
+    background-color: var(--surface-2);
+  }
+
+  /* Clickable card: the border firms up and it lifts a little */
+  .card-interactive {
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+  .card-interactive:hover {
+    border-color: var(--line-3);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .card-interactive:focus-within {
+    border-color: var(--line-3);
+  }
+
+  /* Dark wine card: the single most important item on a page */
+  .card-highlight {
+    border-color: var(--surface-brand);
+    background-color: var(--surface-brand);
+    color: var(--ink-inverse-muted);
+  }
+
+  .card-highlight h1,
+  .card-highlight h2,
+  .card-highlight h3,
+  .card-highlight h4,
+  .card-highlight strong,
+  .card-highlight .card-title {
+    color: var(--ink-inverse);
+  }
+
+  .card-highlight .text-muted,
+  .card-highlight .page-subtitle {
+    color: var(--ink-inverse-muted);
+  }
+
+  .card-highlight .card-header,
+  .card-highlight .card-footer {
+    border-color: var(--line-brand);
+    background-color: transparent;
+  }
+
+  .card-highlight a:not(.btn) {
+    color: var(--ink-inverse);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.4);
+    text-underline-offset: 0.22em;
+  }
+
+  /* Blush tinted panel: tips and gentle notices */
+  .card-tinted {
+    border-color: var(--color-primary-100);
+    background-color: var(--color-primary-50);
+  }
+
+  /* Plain bordered panel (filters, side panels) */
+  .panel {
+    padding: var(--panel-pad);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-1);
+  }
+
+  /* Key / value rows divided by hairlines: report details, resource info,
+     dialog summaries.
+     <dl className="dl"><div><dt>Status</dt><dd>Verified</dd></div></dl> */
+  .dl {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .dl > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: 0.625rem;
+    border-top: 1px solid var(--line-1);
+  }
+
+  .dl > div:first-child {
+    border-top: 0;
+  }
+
+  .dl dt {
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+  }
+
+  .dl dd {
+    margin: 0;
+    color: var(--ink-1);
+    font-size: var(--type-ui-size);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Statistic card (components/admin/StatCard.jsx)
+     Label row (tone dot + mono label + icon), a large number, one quiet
+     line underneath. No coloured icon squares.
+     ------------------------------------------------------------------------ */
+  .stat-card {
+    --stat-dot: var(--signal-action);
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--panel-pad);
+  }
+
+  .stat-card-primary {
+    --stat-dot: var(--signal-action);
+  }
+  .stat-card-success {
+    --stat-dot: var(--status-ok-dot);
+  }
+  .stat-card-warning {
+    --stat-dot: var(--status-warn-dot);
+  }
+  .stat-card-danger {
+    --stat-dot: var(--status-bad-dot);
+  }
+  .stat-card-info {
+    --stat-dot: var(--status-info-dot);
+  }
+  .stat-card-neutral {
+    --stat-dot: var(--status-idle-dot);
+  }
+
+  .stat-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .stat-card-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .stat-card-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--stat-dot);
+  }
+
+  .stat-card-icon {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    flex-shrink: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--ink-4);
+  }
+
+  .stat-card-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .stat-card-value {
+    margin: 0;
+    color: var(--ink-1);
+    font-size: var(--type-metric-size);
+    font-weight: var(--weight-medium);
+    line-height: var(--type-metric-leading);
+    letter-spacing: var(--type-metric-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card-description {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+    line-height: 1.45;
+  }
+
+  /* The one highlighted number: dark wine card */
+  .stat-card-highlight {
+    --stat-dot: var(--color-accent-300);
+
+    border-color: var(--surface-brand);
+    background-color: var(--surface-brand);
+  }
+
+  .stat-card-highlight .stat-card-label,
+  .stat-card-highlight .stat-card-description,
+  .stat-card-highlight .stat-card-icon {
+    color: var(--ink-inverse-muted);
+  }
+
+  .stat-card-highlight .stat-card-value {
+    color: var(--ink-inverse);
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Tables
+     Mono column labels on a quiet band, hairline rows, a soft hover and
+     a burgundy edge on the selected row. Row height follows density.
+     ------------------------------------------------------------------------ */
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-1);
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--ink-2);
+    font-size: var(--type-ui-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table th {
+    height: 2.5rem;
+    padding: 0 var(--cell-px);
+    border-bottom: 1px solid var(--line-2);
+    background-color: var(--surface-2);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--type-label-tracking);
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .table td {
+    height: var(--row-h);
+    padding: 0.5rem var(--cell-px);
+    border-bottom: 1px solid var(--line-1);
+    color: var(--ink-2);
+    vertical-align: middle;
+  }
+
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .table tbody tr {
+    transition: background-color var(--transition-fast);
+  }
+
+  .table tbody tr:hover {
+    background-color: var(--surface-hover);
+  }
+
+  /* Selected or highlighted row */
+  .table tbody tr.is-selected {
+    background-color: var(--surface-selected);
+  }
+
+  .table tbody tr.is-selected td:first-child {
+    box-shadow: inset 2px 0 0 var(--signal-action);
+  }
+
+  /* Main text of a row (name, title) */
+  .table .cell-primary {
+    color: var(--ink-1);
+    font-weight: var(--weight-medium);
+  }
+
+  /* Data cells: coordinates, IDs, dates */
+  .table .cell-data {
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: var(--type-data-size);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .table .is-numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Actions column: right aligned, never wraps */
+  .table .cell-actions {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .table-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+  }
+
+  /* Small text under the main value in a cell */
+  .cell-sub {
+    display: block;
+    margin-top: 0.125rem;
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+  }
+
+  /* Bar under a table: count on the left, pagination on the right */
+  .table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--cell-px);
+    border-top: 1px solid var(--line-1);
+    background-color: var(--surface-2);
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Badges
+     A tone dot, then the label. Statuses read at a glance without loud
+     colour blocks. Role-style labels (primary, solid) have no dot.
+     ------------------------------------------------------------------------ */
+  .badge {
+    --badge-dot: currentColor;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--type-micro-size);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--badge-dot);
+  }
+
+  .badge-neutral {
+    --badge-dot: var(--status-idle-dot);
+    border-color: var(--status-idle-line);
+    background-color: var(--surface-2);
+    color: var(--status-idle-ink);
+  }
+
+  .badge-success {
+    --badge-dot: var(--status-ok-dot);
+    border-color: var(--status-ok-line);
+    background-color: var(--status-ok-soft);
+    color: var(--status-ok-ink);
+  }
+
+  .badge-warning {
+    --badge-dot: var(--status-warn-dot);
+    border-color: var(--status-warn-line);
+    background-color: var(--status-warn-soft);
+    color: var(--status-warn-ink);
+  }
+
+  .badge-danger {
+    --badge-dot: var(--status-bad-dot);
+    border-color: var(--status-bad-line);
+    background-color: var(--status-bad-soft);
+    color: var(--status-bad-ink);
+  }
+
+  .badge-info {
+    --badge-dot: var(--status-info-dot);
+    border-color: var(--status-info-line);
+    background-color: var(--status-info-soft);
+    color: var(--status-info-ink);
+  }
+
+  /* Labels, not statuses: no dot */
+  .badge-primary,
+  .badge-solid,
+  .badge-plain,
+  .badge-count {
+    gap: var(--space-1);
+  }
+
+  .badge-primary::before,
+  .badge-solid::before,
+  .badge-plain::before,
+  .badge-count::before {
+    content: none;
+  }
+
+  /* Number next to a heading ("Community votes 7") */
+  .badge-count {
+    min-width: 1.375rem;
+    justify-content: center;
+    padding: 0 0.375rem;
+    border-color: var(--line-2);
+    background-color: var(--surface-2);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+  }
+
+  .badge-primary {
+    border-color: var(--signal-action-line);
+    background-color: var(--signal-action-soft);
+    color: var(--signal-action-hover);
+  }
+
+  .badge-solid {
+    border-color: var(--surface-brand);
+    background-color: var(--surface-brand);
+    color: var(--ink-inverse);
+  }
+
+  .badge > svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Alerts: a tinted strip with an icon column and a title line
+     ------------------------------------------------------------------------ */
+  .alert {
+    --alert-ink: var(--status-info-ink);
+    --alert-icon: var(--status-info-dot);
+
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+    padding: 0.75rem var(--space-4);
+    border: 1px solid var(--status-info-line);
+    border-radius: var(--radius-md);
+    background-color: var(--status-info-soft);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: 1.5;
+  }
+
+  .alert-icon {
+    display: inline-flex;
+    margin-top: 0.0625rem;
+    color: var(--alert-icon);
+  }
+
+  .alert-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .alert-title {
+    margin: 0;
+    color: var(--alert-ink);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-semibold);
+  }
+
+  .alert-content p {
+    margin: 0;
+  }
+
+  .alert-info {
+    --alert-ink: var(--status-info-ink);
+    --alert-icon: var(--status-info-dot);
+    border-color: var(--status-info-line);
+    background-color: var(--status-info-soft);
+  }
+
+  .alert-success {
+    --alert-ink: var(--status-ok-ink);
+    --alert-icon: var(--status-ok-dot);
+    border-color: var(--status-ok-line);
+    background-color: var(--status-ok-soft);
+  }
+
+  .alert-warning {
+    --alert-ink: var(--status-warn-ink);
+    --alert-icon: var(--status-warn-dot);
+    border-color: var(--status-warn-line);
+    background-color: var(--status-warn-soft);
+  }
+
+  .alert-danger {
+    --alert-ink: var(--status-bad-ink);
+    --alert-icon: var(--status-bad-dot);
+    border-color: var(--status-bad-line);
+    background-color: var(--status-bad-soft);
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Loading, empty and error states
+     ------------------------------------------------------------------------ */
+
+  /* Thin ring in the current text colour (burgundy by default) */
+  .spinner {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    border: 1.5px solid rgb(120 27 61 / 0.16);
+    border-top-color: var(--signal-action);
+    border-radius: var(--radius-full);
+    animation: resq-spin 0.7s linear infinite;
+  }
+
+  .spinner-sm {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .spinner-lg {
+    width: 2rem;
+    height: 2rem;
+    border-width: 2px;
+  }
+
+  /* Inside buttons: follows the button's text colour */
+  .btn .spinner,
+  .spinner-inverse {
+    border-color: currentColor;
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    opacity: 0.85;
+  }
+
+  .loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-12) var(--space-4);
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+    text-align: center;
+  }
+
+  .loading-screen {
+    min-height: 60vh;
+  }
+
+  .skeleton {
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-3);
+    animation: resq-pulse 1.8s ease-in-out infinite;
+  }
+
+  /* Empty state: quiet, centred, one optional action */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-12) var(--space-6);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-1);
+    color: var(--ink-3);
+    text-align: center;
+  }
+
+  .empty-state-icon {
+    display: inline-flex;
+    margin-bottom: var(--space-2);
+    color: var(--ink-4);
+  }
+
+  .empty-state-title {
+    margin: 0;
+    color: var(--ink-1);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-semibold);
+  }
+
+  .empty-state-message {
+    margin: 0;
+    max-width: 42ch;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+    line-height: 1.5;
+  }
+
+  .empty-state-action {
+    margin-top: var(--space-4);
+  }
+
+  /* Empty state inside a card or table: no frame of its own */
+  .card .empty-state,
+  .table-wrapper .empty-state,
+  .empty-state-flush {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 32rem;
+    margin: var(--space-8) auto;
+    padding: var(--space-10) var(--space-6);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-1);
+    text-align: center;
+  }
+
+  .error-state-title {
+    margin: 0;
+    color: var(--ink-1);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-semibold);
+  }
+
+  .error-state-message {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+  }
+
+  /* ------------------------------------------------------------------------
+     12. Dialogs (Modal.jsx, ConfirmDialog.jsx)
+     ------------------------------------------------------------------------ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    background-color: var(--color-overlay);
+    animation: resq-fade-in var(--duration-base) var(--ease-out);
+  }
+
+  .modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--surface-1);
+    box-shadow: var(--shadow-overlay);
+    animation: resq-dialog-in var(--duration-base) var(--ease-out);
+  }
+
+  .modal:focus {
+    outline: none;
+  }
+
+  .modal-sm {
+    max-width: 27rem;
+  }
+
+  .modal-md {
+    max-width: 36rem;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-5) var(--space-2) var(--space-6);
+  }
+
+  .modal-title {
+    margin: 0;
+    padding-top: 0.25rem;
+    color: var(--ink-1);
+    font-family: var(--font-sans);
+    font-size: var(--type-heading-size);
+    font-weight: var(--weight-semibold);
+    line-height: 1.35;
+    letter-spacing: var(--type-heading-tracking);
+  }
+
+  .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--ink-3);
+    transition: var(--transition-colors);
+  }
+
+  .modal-close:hover {
+    background-color: var(--surface-3);
+    color: var(--ink-1);
+  }
+
+  .modal-close:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .modal-close:disabled {
+    opacity: 0.4;
+  }
+
+  .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-1) var(--space-6) var(--space-6);
+    overflow-y: auto;
+  }
+
+  .modal-message {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-ui-size);
+    line-height: 1.6;
+  }
+
+  /* The item an action applies to (name + one line of detail) */
+  .modal-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    max-width: none;
+    margin: 0;
+    padding: 0.75rem var(--space-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-2);
+    color: var(--ink-1);
+    font-size: var(--type-ui-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .modal-summary span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-regular);
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--line-1);
+    background-color: var(--surface-2);
+  }
+
+  /* Phones: the dialog rises from the bottom, buttons go full width */
+  @media (max-width: 29.99rem) {
+    .modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .modal {
+      max-height: 92dvh;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+
+    .modal-footer {
+      flex-direction: column-reverse;
+    }
+
+    .modal-footer .btn {
+      width: 100%;
+      height: var(--control-h-lg);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     13. Pagination (components/common/Pagination.jsx)
+     ------------------------------------------------------------------------ */
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .pagination-summary {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pagination-summary strong {
+    color: var(--ink-1);
+    font-weight: var(--weight-medium);
+  }
+
+  .pagination-pages {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pagination-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: var(--type-small-size);
+    font-variant-numeric: tabular-nums;
+    transition: var(--transition-colors);
+  }
+
+  .pagination-page:hover:not(:disabled) {
+    background-color: var(--surface-3);
+    color: var(--ink-1);
+  }
+
+  .pagination-page[aria-current="page"] {
+    border-color: var(--line-3);
+    background-color: var(--surface-1);
+    box-shadow: var(--shadow-xs);
+    color: var(--ink-1);
+    font-weight: var(--weight-medium);
+  }
+
+  .pagination-page:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .pagination-page:disabled {
+    color: var(--ink-4);
+    cursor: not-allowed;
+  }
+
+  .pagination-gap {
+    min-width: 1.5rem;
+    color: var(--ink-4);
+    text-align: center;
+  }
+
+  @media (max-width: 39.99rem) {
+    .pagination {
+      justify-content: center;
+    }
+
+    /* Phones: only previous, current and next */
+    .pagination-pages li.is-far {
+      display: none;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     14. Accessibility helpers
+     ------------------------------------------------------------------------ */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: var(--z-tooltip);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-brand);
+    color: var(--ink-inverse);
+    font-size: var(--type-ui-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .skip-link:focus {
+    top: var(--space-2);
+    color: var(--ink-inverse);
+  }
+}
+
+/* Motion: short and quiet. Reduced-motion users get none (see base.css). */
+@keyframes resq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes resq-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes resq-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes resq-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}

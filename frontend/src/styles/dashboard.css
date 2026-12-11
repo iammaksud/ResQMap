@@ -1,0 +1,397 @@
+/* ==========================================================================
+   ResQMap user dashboard, stat cards, page header, hazard list table
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Page header (components/common/PageHeader.jsx) ---------- */
+  .page-header-text {
+    min-width: 0;
+  }
+
+  .page-eyebrow {
+    margin: 0 0 var(--space-2);
+    color: var(--color-primary-600);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+  }
+
+  /* ---------- Dashboard: page spacing ---------- */
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* Lets wide content (like the table) shrink instead of pushing the page sideways */
+  .dashboard > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .dashboard {
+      gap: var(--space-10);
+    }
+  }
+
+  /* ---------- Dashboard: 1. Welcome card ---------- */
+  .dashboard-welcome {
+    padding: var(--space-6) var(--space-5);
+    border-top: 3px solid var(--color-primary-600);
+  }
+
+  @media (min-width: 48rem) {
+    .dashboard-welcome {
+      padding: var(--space-8);
+    }
+  }
+
+  .dashboard-welcome-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .dashboard-welcome-header .page-subtitle {
+    margin-bottom: 0;
+    max-width: 48rem;
+  }
+
+  /* Phones: the three buttons fill the width so they are easy to tap */
+  @media (max-width: 39.99rem) {
+    .dashboard-welcome-actions .btn {
+      width: 100%;
+    }
+  }
+
+  /* ---------- Dashboard: section headings ---------- */
+  .dashboard-section-heading {
+    margin-bottom: var(--space-4);
+  }
+
+  .dashboard-section-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .dashboard-section-title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .dashboard-section-intro {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .dashboard-view-all {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Dashboard: 2. Statistics grid ---------- */
+  /* Phones: 1 column. From 480px: 2 columns. Wide screens (1280px+): 4 in a row. */
+  .dashboard-stats {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 30rem) {
+    .dashboard-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .dashboard-stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Stat card (components/admin/StatCard.jsx) ---------- */
+  .stat-card {
+    --stat-color: var(--color-primary-700);
+    --stat-soft: var(--color-primary-50);
+
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .stat-card-success {
+    --stat-color: var(--color-success-700);
+    --stat-soft: var(--color-success-50);
+  }
+
+  .stat-card-warning {
+    --stat-color: var(--color-warning-700);
+    --stat-soft: var(--color-warning-50);
+  }
+
+  .stat-card-danger {
+    --stat-color: var(--color-danger-700);
+    --stat-soft: var(--color-danger-50);
+  }
+
+  .stat-card-info {
+    --stat-color: var(--color-info-700);
+    --stat-soft: var(--color-info-50);
+  }
+
+  .stat-card-neutral {
+    --stat-color: var(--color-secondary-600);
+    --stat-soft: var(--color-secondary-100);
+  }
+
+  /* The one highlighted statistic: dark burgundy card with white text.
+     Use <StatCard tone="highlight" ... /> on one card per row. */
+  .stat-card-highlight {
+    --stat-color: var(--color-text-inverse);
+    --stat-soft: rgb(255 255 255 / 0.14);
+
+    background-color: var(--color-primary-600);
+    border-color: var(--color-primary-700);
+  }
+
+  .stat-card-highlight .stat-card-label,
+  .stat-card-highlight .stat-card-description {
+    color: rgb(255 255 255 / 0.76);
+  }
+
+  .stat-card-highlight .stat-card-value {
+    color: var(--color-text-inverse);
+  }
+
+  .stat-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--stat-soft);
+    color: var(--stat-color);
+  }
+
+  .stat-card-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .stat-card-content {
+    min-width: 0;
+  }
+
+  .stat-card-label {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+  }
+
+  .stat-card-value {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text);
+    font-size: var(--font-size-metric);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card-description {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  /* ---------- Hazard list table (components/hazards/HazardList.jsx) ---------- */
+  .hazard-list-type {
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .hazard-list-action {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Phones and tablets (below 1024px): each row becomes a small card,
+     with the column name shown next to each value */
+  @media (max-width: 63.99rem) {
+    .hazard-list {
+      border: 0;
+      background-color: transparent;
+      overflow: visible;
+    }
+
+    .hazard-list-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .hazard-list-table,
+    .hazard-list-table tbody,
+    .hazard-list-table tr,
+    .hazard-list-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .hazard-list-table tbody {
+      display: grid;
+      gap: var(--space-3);
+      grid-template-columns: 1fr;
+    }
+
+    .hazard-list-table tr {
+      padding: var(--space-2) var(--space-4);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-left: 3px solid var(--color-accent-600);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hazard-list-table tbody tr:hover {
+      background-color: var(--color-surface);
+    }
+
+    .hazard-list-table td,
+    .hazard-list-table tbody tr:last-child td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--color-border);
+      white-space: normal;
+      text-align: right;
+    }
+
+    .hazard-list-table td::before {
+      content: attr(data-label);
+      color: var(--color-text-muted);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: 0.04em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .hazard-list-table td.hazard-list-action {
+      display: block;
+      padding-top: var(--space-3);
+      border-bottom: 0;
+    }
+
+    .hazard-list-table td.hazard-list-action::before {
+      content: none;
+    }
+
+    .hazard-list-action .btn {
+      width: 100%;
+    }
+  }
+
+  /* ---------- Empty state extras (components/common/EmptyState.jsx) ---------- */
+  .empty-state-message {
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .empty-state-action {
+    margin-top: var(--space-3);
+  }
+
+  /* ---------- Dashboard: 4. Quick access cards ---------- */
+  /* 1 column until 1024px, then 2 columns */
+  .dashboard-quick-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 64rem) {
+    .dashboard-quick-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .quick-link-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: 100%;
+    padding: var(--space-5);
+    color: var(--color-text);
+  }
+
+  .quick-link-card:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .quick-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
+  }
+
+  .quick-link-icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .quick-link-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .quick-link-title {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .quick-link-description {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .quick-link-arrow {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-lg);
+    transition:
+      color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .quick-link-card:hover .quick-link-arrow {
+    color: var(--color-primary-700);
+    transform: translateX(2px);
+  }
+}

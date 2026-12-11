@@ -1,0 +1,1893 @@
+/* ==========================================================================
+   ResQMap maps  (Redesign R6)
+
+   1. Category colours      .resource-cat-*, .hazard-cat-*
+   2. Older symbols         .resource-symbol (details panels, admin table)
+   3. Resource details card .resource-details* (ResourceDetailsPanel.jsx)
+   4. Map box               .map-view (MapView.jsx, every map in the app)
+   5. Map page frame        .mx, .mx-resources, .mx-hazards
+   6. Panel / bottom sheet  .mx-sheet (MapSheet.jsx)
+   7. Panel content         head, filters, list rows, details
+   8. Hazard filter bar     .mx-toolbar, .mx-hfilters
+   9. On-map overlays       controls, layers menu, legend, sample note
+   10. Markers              pins, diamonds, clusters, "you are here"
+   11. Leaflet overrides    (outside @layer, see the note there)
+
+   Colour rules: the frame around the map uses the burgundy/rose system;
+   the map itself uses distinct, muted category colours so every pin is easy
+   to tell apart. Resources are round pins, hazards are diamonds with a dark
+   outline, so the two can never be confused.
+   ========================================================================== */
+
+@layer components {
+  /* ------------------------------------------------------------------------
+     1. Category colours
+        --cat-color  pin / swatch fill (white icon on top)
+        --cat-soft   light tint for backgrounds
+        --cat-ink    text in the category colour
+     ------------------------------------------------------------------------ */
+  .resource-cat-default,
+  .resource-cat-shelter,
+  .resource-cat-medical,
+  .resource-cat-water,
+  .resource-cat-food,
+  .resource-cat-charging,
+  .resource-cat-evacuation,
+  .hazard-cat-default,
+  .hazard-cat-flooded-road,
+  .hazard-cat-blocked-route,
+  .hazard-cat-damaged-bridge,
+  .hazard-cat-fire,
+  .hazard-cat-unsafe-area {
+    --cat-soft: color-mix(in srgb, var(--cat-color) 9%, #fff);
+    --cat-line: color-mix(in srgb, var(--cat-color) 28%, #fff);
+    --cat-ink: color-mix(in srgb, var(--cat-color) 82%, #000);
+  }
+
+  .resource-cat-default { --cat-color: #5c5c68; }
+  .resource-cat-shelter { --cat-color: #4453a6; }     /* indigo */
+  .resource-cat-medical { --cat-color: #0f7b6c; }     /* teal */
+  .resource-cat-water { --cat-color: #1f7fbf; }       /* blue */
+  .resource-cat-food { --cat-color: #b06d14; }        /* ochre */
+  .resource-cat-charging { --cat-color: #7a4fb5; }    /* violet */
+  .resource-cat-evacuation { --cat-color: #3f7d3a; }  /* green */
+
+  .hazard-cat-default { --cat-color: var(--color-accent-600); }
+  .hazard-cat-flooded-road { --cat-color: #24609e; }   /* deep blue */
+  .hazard-cat-blocked-route { --cat-color: #c4620f; }  /* orange */
+  .hazard-cat-damaged-bridge { --cat-color: #7a5230; } /* brown */
+  .hazard-cat-fire { --cat-color: #c8322f; }           /* red */
+  .hazard-cat-unsafe-area { --cat-color: #8e3a8a; }    /* plum */
+
+  /* Small swatches used in lists, filters, details and the legend */
+  .mx-swatch-round,
+  .mx-swatch-diamond {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    background-color: var(--cat-color);
+    color: #fff;
+  }
+
+  .mx-swatch-round {
+    border-radius: var(--radius-full);
+  }
+
+  /* A diamond: the square is turned, the icon is turned back */
+  .mx-swatch-diamond {
+    position: relative;
+    background-color: transparent;
+  }
+
+  .mx-swatch-diamond::before {
+    content: "";
+    position: absolute;
+    inset: 14%;
+    border: 1.5px solid #1d1b22;
+    border-radius: 3px;
+    background-color: var(--cat-color);
+    transform: rotate(45deg);
+  }
+
+  .mx-swatch-diamond > .icon {
+    position: relative;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Older round symbol (resource and hazard details panels, admin table)
+     ------------------------------------------------------------------------ */
+  .resource-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--cat-color, var(--ink-3));
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .resource-symbol-sm {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .resource-symbol-sm .icon {
+    --icon-size: 0.8125rem;
+  }
+
+  .resource-symbol-lg {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* No icon inside (admin resource table): a white centre dot instead */
+  .resource-symbol:empty::before {
+    content: "";
+    width: 36%;
+    height: 36%;
+    border-radius: var(--radius-full);
+    background-color: #fff;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Resource details card (components/resources/ResourceDetailsPanel.jsx,
+        used on the resource details page)
+     ------------------------------------------------------------------------ */
+  .resource-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--panel-pad);
+  }
+
+  .resource-details-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .resource-details-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  .resource-details-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .resource-details-category {
+    margin: 0;
+    color: var(--cat-ink, var(--ink-3));
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .resource-details-title {
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-headline-size);
+    line-height: var(--type-headline-leading);
+  }
+
+  .resource-details-description {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-ui-size);
+  }
+
+  .resource-details-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line-1);
+    font-size: var(--type-ui-size);
+  }
+
+  .resource-details-list dt {
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .resource-details-list dd {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-1);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Map box (MapView.jsx). The page decides the height with a class
+        (.mx-map, .detail-map, .location-picker-map); the map fills it.
+     ------------------------------------------------------------------------ */
+  .map-view {
+    position: relative;
+    isolation: isolate; /* keeps Leaflet's layers under the sticky top bar */
+    min-height: 0;
+    background-color: #e9e6df; /* close to the empty OpenStreetMap colour */
+  }
+
+  .map-view-canvas {
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Map page frame
+        The map page fills the screen under the 56px top bar; the footer
+        is hidden there because the map is the whole page.
+     ------------------------------------------------------------------------ */
+  .site:has(.mx) .site-footer {
+    display: none;
+  }
+
+  .mx {
+    --mx-panel-w: 22.5rem;
+    --mx-side-w: 23.5rem;
+
+    position: relative;
+    height: calc(100dvh - var(--header-h));
+    min-height: 30rem;
+    overflow: hidden;
+    background-color: var(--surface-3);
+  }
+
+  .mx-stage {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .mx-map {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Resource map: panel on the left, map on the right */
+  @media (min-width: 48rem) {
+    .mx-resources {
+      display: grid;
+      grid-template-columns: var(--mx-panel-w) minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .mx {
+      --mx-panel-w: 25rem;
+      --mx-side-w: 26rem;
+    }
+  }
+
+  /* Hazard map: filter bar on top, then map | report panel */
+  .mx-hazards {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mx-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .mx-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--mx-side-w);
+    }
+  }
+
+  /* Phones: the map fills the page, the panel floats over its lower part */
+  @media (max-width: 47.99rem) {
+    .mx-resources > .mx-stage,
+    .mx-body > .mx-stage {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Panel / bottom sheet (MapSheet.jsx)
+     ------------------------------------------------------------------------ */
+  .mx-sheet {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--surface-1);
+  }
+
+  .mx-sheet-left {
+    border-right: 1px solid var(--line-2);
+  }
+
+  .mx-sheet-right {
+    border-left: 1px solid var(--line-2);
+  }
+
+  .mx-sheet-head {
+    flex-shrink: 0;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border-bottom: 1px solid var(--line-1);
+  }
+
+  .mx-sheet-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .mx-sheet-handle {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .mx-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: var(--z-map-overlay);
+      height: 52%;
+      border: 0;
+      border-top: 1px solid var(--line-2);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      box-shadow: 0 -10px 30px -12px rgb(29 27 34 / 0.28);
+      transition: height var(--duration-slow) var(--ease-standard);
+    }
+
+    .mx-sheet[data-snap="full"] {
+      height: calc(100% - 3.5rem);
+    }
+
+    /* Peek: only the handle and the header */
+    .mx-sheet[data-snap="peek"] {
+      height: auto;
+    }
+
+    .mx-sheet[data-snap="peek"] .mx-sheet-body {
+      display: none;
+    }
+
+    .mx-sheet[data-snap="peek"] .mx-sheet-head {
+      border-bottom: 0;
+    }
+
+    .mx-sheet-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      width: 100%;
+      height: 1.75rem;
+      flex-shrink: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--ink-4);
+    }
+
+    .mx-sheet-title {
+      overflow: hidden;
+      color: var(--ink-1);
+      font-size: var(--type-small-size);
+      font-weight: var(--weight-medium);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mx-sheet-handle:has(.mx-sheet-title) {
+      justify-content: flex-start;
+      height: 2.5rem;
+      padding: 0 var(--space-4);
+    }
+
+    .mx-sheet-grip {
+      width: 2.25rem;
+      height: 0.25rem;
+      border-radius: var(--radius-full);
+      background-color: var(--line-3);
+    }
+
+    .mx-sheet-handle:focus-visible {
+      outline: none;
+      box-shadow: inset var(--focus-ring);
+    }
+
+    .mx-sheet-head {
+      padding-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mx-sheet {
+      transition: none;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Panel content
+     ------------------------------------------------------------------------ */
+  .mx-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .mx-head .form-group {
+    margin: 0;
+  }
+
+  .mx-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .mx-head-title {
+    font-size: var(--type-heading-size);
+    line-height: var(--type-heading-leading);
+    letter-spacing: var(--type-heading-tracking);
+  }
+
+  .mx-head-count {
+    margin: 0;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .mx-mode .segmented-option .icon {
+    color: var(--ink-4);
+  }
+
+  .mx-mode .segmented-option[aria-current="page"] .icon {
+    color: var(--signal-action);
+  }
+
+  .mx-sort {
+    align-self: flex-start;
+  }
+
+  /* Small heading row: mono label left, quiet text button right */
+  .mx-block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+
+  .mx-block-head legend {
+    float: left; /* lets the legend sit in the flex row */
+    padding: 0;
+  }
+
+  .mx-text-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.125rem 0.25rem;
+    margin-right: -0.25rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--signal-action);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .mx-text-btn:hover:not(:disabled) {
+    color: var(--signal-action-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .mx-text-btn:disabled {
+    color: var(--ink-4);
+    cursor: default;
+  }
+
+  .mx-text-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .mx-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--line-1);
+  }
+
+  /* Category toggles: 2 columns, colour swatch + short name + count */
+  .mx-cats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1-5);
+  }
+
+  .mx-cat {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    height: 2.375rem;
+    padding: 0 0.625rem 0 0.375rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-1);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--weight-medium);
+    text-align: left;
+    transition: var(--transition-colors);
+  }
+
+  .mx-cat:hover {
+    border-color: var(--line-3);
+    color: var(--ink-1);
+  }
+
+  .mx-cat-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--cat-color);
+    color: #fff;
+  }
+
+  .mx-cat-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mx-cat-count {
+    color: var(--ink-4);
+    font-size: var(--type-label-size);
+  }
+
+  .mx-cat.is-active {
+    border-color: var(--cat-color);
+    background-color: var(--cat-soft);
+    box-shadow: inset 0 0 0 1px var(--cat-color);
+    color: var(--cat-ink);
+  }
+
+  .mx-cat.is-active .mx-cat-count {
+    color: var(--cat-ink);
+  }
+
+  .mx-cat.is-empty:not(.is-active) {
+    color: var(--ink-4);
+  }
+
+  .mx-cat.is-empty:not(.is-active) .mx-cat-swatch {
+    opacity: 0.45;
+  }
+
+  .mx-cat:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* "Near me" */
+  .mx-near-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px dashed var(--line-3);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-2);
+    color: var(--signal-action);
+    text-align: left;
+    transition: var(--transition-colors);
+  }
+
+  .mx-near-btn:hover:not(:disabled) {
+    border-color: var(--signal-action-line);
+    background-color: var(--signal-action-soft);
+  }
+
+  .mx-near-btn:disabled {
+    color: var(--ink-3);
+  }
+
+  .mx-near-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .mx-near-title {
+    display: block;
+    color: var(--ink-1);
+    font-size: var(--type-ui-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .mx-near-hint {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+  }
+
+  .mx-near-error {
+    margin: var(--space-2) 0 0;
+    color: var(--status-bad-ink);
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-leading);
+  }
+
+  .mx-near-on {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--status-ok-ink);
+    font-size: var(--type-micro-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .mx-radius {
+    display: flex;
+    width: 100%;
+  }
+
+  .mx-radius .segmented-option {
+    flex: 1;
+    padding: 0 0.25rem;
+  }
+
+  /* Results heading */
+  .mx-results-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-2);
+    background-color: var(--surface-1);
+  }
+
+  .mx-results-sort {
+    color: var(--ink-4);
+  }
+
+  /* List rows (resources and hazard reports) */
+  .mx-list {
+    margin: 0;
+    padding: 0 0 var(--space-4);
+    list-style: none;
+  }
+
+  .mx-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0.6875rem var(--space-4);
+    border: 0;
+    border-bottom: 1px solid var(--line-1);
+    background-color: transparent;
+    color: inherit;
+    text-align: left;
+    transition: background-color var(--transition-fast);
+  }
+
+  .mx-row:hover {
+    background-color: var(--surface-hover);
+  }
+
+  .mx-row:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--line-focus);
+  }
+
+  .mx-row.is-selected {
+    background-color: var(--surface-selected);
+  }
+
+  .mx-row.is-selected::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background-color: var(--signal-action);
+  }
+
+  .mx-row-icon {
+    margin-top: 0.0625rem;
+  }
+
+  .mx-row-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .mx-row-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    color: var(--ink-1);
+    font-size: var(--type-ui-size);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+
+  .mx-row-id {
+    color: var(--ink-4);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-regular);
+  }
+
+  .mx-row-desc,
+  .mx-row-meta {
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mx-row-desc {
+    color: var(--ink-2);
+  }
+
+  .mx-row-hazard .mx-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.125rem;
+    font-size: var(--type-micro-size);
+  }
+
+  .mx-row-status,
+  .mx-row-confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+  }
+
+  .mx-row-status {
+    color: var(--ink-2);
+    font-weight: var(--weight-medium);
+  }
+
+  .mx-row-aside {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: var(--ink-2);
+    font-size: var(--type-micro-size);
+  }
+
+  .mx-row-chevron {
+    margin-top: 0.375rem;
+    color: var(--ink-4);
+  }
+
+  /* Outdated reports: grey and quiet */
+  .mx-row.is-faded .mx-row-icon,
+  .mx-detail.is-faded .mx-detail-icon {
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+
+  .mx-row.is-faded .mx-row-title,
+  .mx-row.is-faded .mx-row-desc {
+    color: var(--ink-3);
+  }
+
+  /* Loading rows */
+  .mx-row-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.875rem var(--space-4) 0.875rem 3.5rem;
+    border-bottom: 1px solid var(--line-1);
+  }
+
+  .mx-row-skeleton span {
+    height: 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-3);
+    animation: mx-loading 1.4s ease-in-out infinite;
+  }
+
+  .mx-row-skeleton span:first-child {
+    width: 60%;
+  }
+
+  .mx-row-skeleton span:last-child {
+    width: 85%;
+  }
+
+  .mx-empty {
+    margin: var(--space-6) var(--space-4);
+  }
+
+  /* Details (selected place or report) */
+  .mx-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4) var(--space-6);
+  }
+
+  .mx-detail-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-inline: calc(var(--space-2) * -1);
+  }
+
+  .mx-detail-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 3px solid var(--cat-color);
+  }
+
+  .mx-detail-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .mx-detail-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .mx-detail-kicker {
+    margin: 0;
+    color: var(--cat-ink);
+    font-family: var(--font-mono);
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--type-label-tracking);
+    text-transform: uppercase;
+  }
+
+  .mx-detail-title {
+    font-size: var(--type-headline-size);
+    line-height: var(--type-headline-leading);
+    letter-spacing: var(--type-headline-tracking);
+    overflow-wrap: anywhere;
+  }
+
+  .mx-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+
+  .mx-detail-distance {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--ink-2);
+    font-size: var(--type-micro-size);
+  }
+
+  .mx-detail-text {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-ui-size);
+    line-height: 1.55;
+  }
+
+  .mx-detail-dl > div {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .mx-detail-sub {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+  }
+
+  .mx-muted {
+    color: var(--ink-4);
+  }
+
+  .mx-detail-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--status-idle-line);
+    border-radius: var(--radius-md);
+    background-color: var(--status-idle-soft);
+    color: var(--status-idle-ink);
+    font-size: var(--type-small-size);
+  }
+
+  .mx-detail-warning .icon {
+    margin-top: 0.125rem;
+  }
+
+  .mx-detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .mx-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-1);
+  }
+
+  .mx-detail-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-leading);
+  }
+
+  .mx-detail-note .icon {
+    margin-top: 0.0625rem;
+  }
+
+  /* Community check: share of confirmations against flags */
+  .mx-votes-bar {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background-color: var(--status-bad-line);
+  }
+
+  .mx-votes-fill {
+    display: block;
+    height: 100%;
+    background-color: var(--status-ok-dot);
+  }
+
+  .mx-votes-bar:not(:has(.mx-votes-fill)) {
+    background-color: var(--surface-3);
+  }
+
+  .mx-votes-text {
+    display: flex;
+    gap: var(--space-4);
+    margin: var(--space-2) 0 0;
+    color: var(--ink-3);
+    font-size: var(--type-small-size);
+  }
+
+  .mx-votes-text span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .mx-votes-text span:first-child .icon {
+    color: var(--status-ok-dot);
+  }
+
+  .mx-votes-text span:last-child .icon {
+    color: var(--status-bad-dot);
+  }
+
+  /* Photos */
+  .mx-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mx-photo {
+    margin: 0;
+  }
+
+  .mx-photo img,
+  .mx-photo-empty {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+  }
+
+  .mx-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-2);
+    background-color: var(--surface-2);
+    color: var(--ink-4);
+  }
+
+  .mx-photo figcaption {
+    margin-top: var(--space-1);
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+    line-height: var(--type-micro-leading);
+  }
+
+  /* Latest update */
+  .mx-update {
+    margin: 0;
+    padding: 0.125rem 0 0.125rem var(--space-3);
+    border-left: 2px solid var(--line-2);
+  }
+
+  .mx-update p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .mx-update footer {
+    margin-top: var(--space-1);
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+  }
+    /* ------------------------------------------------------------------------
+     8. Hazard filter bar (HazardMapFilters.jsx)
+        Tablets and larger: two rows.
+          row 1: map switch | search | status | Report a hazard
+          row 2: hazard type toggles (scroll sideways when they do not fit)
+        Phones: map switch + report button, then search + "Filters";
+        types and status fold out under "Filters".
+     ------------------------------------------------------------------------ */
+  .mx-toolbar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line-2);
+    background-color: var(--surface-1);
+  }
+
+  .mx-hfilters-search {
+    display: flex;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .mx-hfilters-search .input-affix {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mx-hfilters-types {
+    display: flex;
+    gap: var(--space-1-5);
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mx-hfilters-types::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mx-hfilters-status {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .mx-hfilters .mx-hfilters-toggle {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    /* The filter parts join the toolbar's own rows */
+    .mx-hfilters,
+    .mx-hfilters-more {
+      display: contents;
+    }
+
+    .mx-hfilters-search {
+      order: 1;
+      flex: 1 1 10rem;
+      max-width: 20rem;
+    }
+
+    .mx-hfilters-status {
+      order: 2;
+    }
+
+    .mx-toolbar .mx-toolbar-cta {
+      order: 3;
+      margin-left: auto;
+    }
+
+    .mx-hfilters-types {
+      order: 4;
+      flex-basis: 100%;
+    }
+
+    .mx-hfilters-status .form-select {
+      width: 14.5rem;
+    }
+  }
+
+  /* Tablets: the report button shows only its + icon, so row 1 fits */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .mx-hfilters-status .form-select {
+      width: 11rem;
+    }
+
+    .mx-toolbar .mx-toolbar-cta {
+      width: var(--control-h);
+      padding: 0;
+    }
+
+    .mx-toolbar-cta span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
+  .mx-type {
+    flex-shrink: 0;
+    padding-left: 0.3125rem;
+  }
+
+  .mx-type-swatch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: #fff;
+  }
+
+  .mx-type-swatch::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid #1d1b22;
+    border-radius: 2px;
+    background-color: var(--cat-color);
+    transform: rotate(45deg);
+  }
+
+  .mx-type-swatch .icon {
+    position: relative;
+    --icon-size: 0.6875rem;
+  }
+
+  /* Selected type: its own colour instead of the generic burgundy chip */
+  .chip.mx-type[aria-pressed="true"] {
+    border-color: var(--cat-color);
+    background-color: var(--cat-soft);
+    box-shadow: inset 0 0 0 1px var(--cat-color);
+    color: var(--cat-ink);
+  }
+
+  .chip.mx-type[aria-pressed="true"] .chip-count {
+    color: var(--cat-ink);
+  }
+
+  .mx-hfilters-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.25rem;
+    border-radius: var(--radius-full);
+    background-color: var(--signal-action);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .mx-toolbar {
+      padding: var(--space-2) var(--space-3);
+    }
+
+    .mx-toolbar .mx-toolbar-cta {
+      width: var(--control-h);
+      margin-left: auto;
+      padding: 0;
+    }
+
+    .mx-toolbar-cta span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .mx-hfilters {
+      display: flex;
+      flex-basis: 100%;
+      flex-direction: column;
+      gap: var(--space-2);
+      order: 3;
+    }
+
+    .mx-hfilters .mx-hfilters-toggle {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .mx-hfilters-more {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .mx-hfilters-more.is-open {
+      display: flex;
+    }
+
+    .mx-hfilters-status .form-select {
+      flex: 1;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     9. On-map overlays
+     ------------------------------------------------------------------------ */
+  .mx-controls {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 1000; /* above Leaflet's panes (up to 700) */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .mx-ctl-group {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-1);
+    box-shadow: var(--shadow-map);
+  }
+
+  .mx-ctl-group > .mx-ctl,
+  .mx-layers > .mx-ctl {
+    box-shadow: none;
+  }
+
+  .mx-ctl-group > .mx-ctl + .mx-ctl {
+    border-top: 1px solid var(--line-1);
+  }
+
+  .mx-ctl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background-color: var(--surface-1);
+    color: var(--ink-1);
+    transition: var(--transition-colors);
+  }
+
+  .mx-ctl:hover:not(:disabled) {
+    background-color: var(--surface-hover);
+  }
+
+  .mx-ctl:disabled {
+    color: var(--ink-4);
+  }
+
+  .mx-ctl:focus-visible {
+    position: relative;
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--line-focus);
+  }
+
+  .mx-ctl.is-active {
+    color: var(--signal-action);
+  }
+
+  .mx-layers {
+    position: relative;
+    overflow: visible;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-map);
+  }
+
+  .mx-layers > .mx-ctl {
+    border-radius: var(--radius-md);
+  }
+
+  .mx-layers-menu {
+    position: absolute;
+    top: 0;
+    right: calc(100% + var(--space-2));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 15rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-1);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .mx-layers-option {
+    align-items: flex-start;
+  }
+
+  .mx-layers-name {
+    display: block;
+    color: var(--ink-1);
+    font-size: var(--type-ui-size);
+    font-weight: var(--weight-medium);
+  }
+
+  .mx-layers-hint {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--type-micro-size);
+  }
+
+  /* Legend, bottom-left */
+  .mx-legend {
+    position: absolute;
+    left: var(--space-3);
+    bottom: 1.75rem; /* clear of the attribution line */
+    z-index: 1000;
+    max-width: calc(100% - 5rem);
+    max-height: calc(100% - 4rem);
+    overflow: auto;
+    border-radius: var(--radius-md);
+    background-color: rgb(255 255 255 / 0.96);
+    box-shadow: var(--shadow-map);
+  }
+
+  .mx-legend-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    height: 2rem;
+    padding: 0 0.625rem;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+  }
+
+  .mx-legend-toggle:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--line-focus);
+  }
+
+  .mx-legend-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .mx-legend-group-title {
+    margin: 0 0 0.25rem;
+    color: var(--ink-4);
+    font-size: var(--type-micro-size);
+  }
+
+  .mx-legend-list {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.3125rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mx-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    color: var(--ink-2);
+    font-size: var(--type-micro-size);
+    white-space: nowrap;
+  }
+
+  .mx-legend-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .mx-legend-swatch .icon {
+    position: relative;
+    --icon-size: 0.625rem;
+  }
+
+  .mx-legend-resource {
+    border-radius: var(--radius-full);
+    background-color: var(--cat-color);
+  }
+
+  .mx-legend-hazard::before,
+  .mx-legend-faded::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid #1d1b22;
+    border-radius: 2px;
+    background-color: var(--cat-color);
+    transform: rotate(45deg);
+  }
+
+  .mx-legend-faded::before {
+    border-color: #8a8b96;
+    background-color: #b9bac3;
+    opacity: 0.8;
+  }
+
+  .mx-legend-user {
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline: 0.1875rem;
+    border: 2px solid #fff;
+    border-radius: var(--radius-full);
+    background-color: var(--signal-action);
+    box-shadow: 0 0 0 3px rgb(120 27 61 / 0.2);
+  }
+
+  .mx-legend-cluster {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-brand);
+    box-shadow: 0 0 0 2px rgb(53 13 28 / 0.18);
+  }
+
+  .mx-legend-ctx {
+    background-color: #fff !important;
+    box-shadow: 0 0 0 2px var(--ink-3);
+  }
+
+  @media (max-width: 47.99rem) {
+    .mx-legend {
+      top: var(--space-3);
+      bottom: auto;
+      max-height: 45%;
+    }
+
+    .mx-legend-list {
+      grid-template-columns: auto;
+    }
+  }
+
+  /* "Sample data" note, top centre of the map */
+  .mx-chip-note {
+    position: absolute;
+    top: var(--space-3);
+    left: 50%;
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    margin: 0;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-full);
+    background-color: rgb(255 255 255 / 0.94);
+    box-shadow: var(--shadow-map);
+    color: var(--ink-2);
+    font-size: var(--type-micro-size);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .mx-chip-note {
+      display: none; /* phones: the space is needed for the legend */
+    }
+  }
+
+  /* Status dots (lists, popups, legend) */
+  .mx-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--mx-tone, var(--ink-4));
+  }
+
+  .mx-tone-ok { --mx-tone: var(--status-ok-dot); }
+  .mx-tone-warn { --mx-tone: var(--status-warn-dot); }
+  .mx-tone-bad { --mx-tone: var(--status-bad-dot); }
+  .mx-tone-info { --mx-tone: var(--status-info-dot); }
+  .mx-tone-idle { --mx-tone: var(--status-idle-dot); }
+
+  /* ------------------------------------------------------------------------
+     10. Markers (utils/mapIcons.js builds their HTML)
+     ------------------------------------------------------------------------ */
+
+  /* Resource pin: round head, white icon, white outline */
+  .mx-rpin {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1px 1.5px rgb(29 27 34 / 0.35));
+  }
+
+  .mx-rpin-shape {
+    width: 100%;
+    height: 100%;
+    fill: var(--cat-color);
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .mx-rpin-icon {
+    position: absolute;
+    top: 19%;
+    left: 50%;
+    width: 46%;
+    height: auto;
+    color: #fff;
+    transform: translateX(-50%);
+  }
+
+  .mx-rpin.is-selected .mx-rpin-shape {
+    stroke: var(--signal-action);
+    stroke-width: 2.25;
+  }
+
+  /* Burgundy ring on the ground under the selected pin */
+  .mx-rpin.is-selected::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 18px;
+    height: 7px;
+    border: 2px solid var(--signal-action);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    z-index: -1;
+  }
+
+  /* Hazard marker: diamond with a dark outline and a status dot */
+  .mx-hpin {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1px 1.5px rgb(29 27 34 / 0.35));
+  }
+
+  .mx-hpin-body {
+    position: absolute;
+    inset: 15%;
+    border: 2px solid #1d1b22;
+    border-radius: 3px;
+    background-color: var(--cat-color);
+    transform: rotate(45deg);
+  }
+
+  .mx-hpin-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44%;
+    height: auto;
+    color: #fff;
+    transform: translate(-50%, -50%);
+  }
+
+  .mx-hpin-status {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 11px;
+    height: 11px;
+    border: 2px solid #fff;
+    border-radius: var(--radius-full);
+    background-color: var(--mx-tone, var(--ink-4));
+  }
+
+  .mx-hpin.is-selected .mx-hpin-body {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px var(--signal-action);
+  }
+
+  .mx-hpin.is-faded {
+    opacity: 0.72;
+  }
+
+  .mx-hpin.is-faded .mx-hpin-body {
+    border-color: #6f707b;
+    background-color: #a3a5b2;
+  }
+
+  /* Resources shown as context on the hazard map */
+  .mx-ctx {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 2.5px solid var(--cat-color);
+    border-radius: var(--radius-full);
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgb(29 27 34 / 0.3);
+  }
+
+  /* Clusters: wine circle for resources, outlined diamond for hazards */
+  .mx-cluster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-full);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .mx-cluster-resource {
+    background-color: var(--surface-brand);
+    box-shadow:
+      0 0 0 4px rgb(53 13 28 / 0.18),
+      0 2px 6px rgb(29 27 34 / 0.3);
+    color: #fff;
+  }
+
+  .mx-cluster-hazard {
+    position: relative;
+    border-radius: 0;
+    color: var(--ink-1);
+  }
+
+  .mx-cluster-hazard::before {
+    content: "";
+    position: absolute;
+    inset: 13%;
+    border: 2px solid var(--color-accent-700);
+    border-radius: 4px;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgb(29 27 34 / 0.3);
+    transform: rotate(45deg);
+  }
+
+  .mx-cluster-hazard span {
+    position: relative;
+  }
+
+  /* "You are here" */
+  .mx-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mx-user::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background-color: rgb(120 27 61 / 0.25);
+    animation: mx-pulse 2s ease-out infinite;
+  }
+
+  .mx-user-dot {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    border: 2.5px solid #fff;
+    border-radius: var(--radius-full);
+    background-color: var(--signal-action);
+    box-shadow: 0 1px 3px rgb(29 27 34 / 0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mx-user::before,
+    .mx-row-skeleton span {
+      animation: none;
+    }
+  }
+}
+
+@keyframes mx-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes mx-loading {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ==========================================================================
+   11. Leaflet overrides
+   These sit outside @layer on purpose: Leaflet's own CSS is not in a layer,
+   so rules inside a layer could never win against it.
+   ========================================================================== */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background-color: #e9e6df;
+}
+
+.leaflet-container a.mx-popup-link {
+  color: var(--signal-action);
+}
+
+/* Markers built by utils/mapIcons.js: no white box behind them */
+.leaflet-marker-icon.mx-marker {
+  border: 0;
+  background: none;
+}
+
+.leaflet-marker-icon.mx-marker:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Accuracy circle around "you are here" */
+.leaflet-interactive.mx-accuracy,
+path.mx-accuracy {
+  fill: var(--signal-action);
+  fill-opacity: 0.08;
+  stroke: var(--signal-action);
+  stroke-opacity: 0.35;
+}
+
+/* Popups: flat, 8px corners, the app's type */
+.mx-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+
+.mx-popup .leaflet-popup-content {
+  min-width: 12rem;
+  max-width: 16rem;
+  margin: 0.75rem 0.875rem;
+  color: var(--ink-2);
+  font-size: var(--type-small-size);
+  line-height: 1.45;
+}
+
+.mx-popup .leaflet-popup-tip {
+  box-shadow: none;
+}
+
+.mx-popup a.leaflet-popup-close-button {
+  top: 0.25rem;
+  right: 0.25rem;
+  color: var(--ink-3);
+}
+
+.leaflet-popup-content p.mx-popup-kicker {
+  margin: 0 0 0.125rem;
+  padding-right: 1rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+}
+
+.leaflet-popup-content p.mx-popup-title {
+  margin: 0 0 0.25rem;
+  padding-right: 1rem;
+  color: var(--ink-1);
+  font-size: var(--type-ui-size);
+  font-weight: 600;
+}
+
+.leaflet-popup-content p.mx-popup-meta,
+.leaflet-popup-content p.mx-popup-status {
+  margin: 0 0 0.25rem;
+  color: var(--ink-3);
+}
+
+.leaflet-popup-content p.mx-popup-status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--ink-2);
+}
+
+.mx-popup-sep {
+  color: var(--line-3);
+}
+
+.leaflet-popup-content .mx-popup-link {
+  display: inline-block;
+  margin-top: 0.375rem;
+  font-weight: 500;
+}
+
+.leaflet-popup-content .mx-popup-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.leaflet-control-attribution {
+  font-size: 0.625rem;
+}

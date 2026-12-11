@@ -1,0 +1,69 @@
+/* Phase 6: shared editorial / operations finish, layered on the existing Atlas layouts. */
+:root {
+  --finish-border: #dce1e8;
+  --finish-shadow: 0 3px 12px rgb(28 40 62 / 5%);
+  --finish-radius: 14px;
+  --finish-canvas: #f4f6f9;
+}
+body { background: var(--finish-canvas); }
+.site-header, .app-topbar { background: #fff; border-bottom: 1px solid var(--finish-border); box-shadow: var(--finish-shadow); }
+.app-frame-main { background: var(--finish-canvas); }
+.app-topbar-actions { gap: 1rem; }
+.workspace-label { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #606a7b; border-right: 1px solid var(--finish-border); padding-right: 1rem; }
+.rail { --rail-ink: #dbe2ee; --rail-icon: #a9b9d0; --rail-hover: #26394f; --rail-ink-hover: white; --rail-indicator: #e5a9bb; background: #17273c; color: #e7edf6; border-right: 0; }
+.rail .rail-heading { color: #a9b9d0; letter-spacing: .1em; font-size: .68rem; }
+.rail .rail-link { min-height: 42px; margin-block: 2px; padding-inline: 12px; }
+.rail .rail-link.is-active { background: #32475f; color: #fff; }
+.rail .rail-link.is-active .rail-link-icon { color: #f1b6c6; }
+.rail .brand-name, .rail .brand-context, .rail .brand-name-accent { color: #f5f7fb; }
+.con-page { gap: clamp(1rem, 2vw, 2rem); }
+.con-head { padding: clamp(1rem, 2vw, 1.75rem); border: 1px solid var(--finish-border); border-radius: var(--finish-radius); background: #fff; box-shadow: var(--finish-shadow); }
+.con-title { letter-spacing: -.035em; }
+.con-panel, .con-toolbar, .con-table-block, .surface, .modal { border-radius: var(--finish-radius); border-color: var(--finish-border); box-shadow: var(--finish-shadow); }
+.con-panel { background: #fff; }
+.con-panel-head { padding-block: 1rem; }
+.con-toolbar { background: #fff; padding: 1rem; }
+.con-figures { gap: .9rem; background: transparent; border: 0; overflow: visible; }
+.con-figures > li { border: 1px solid var(--finish-border); border-radius: var(--finish-radius); overflow: hidden; box-shadow: var(--finish-shadow); }
+.con-figure { padding: clamp(1rem, 2vw, 1.5rem); gap: .65rem; }
+.con-figure-value { font-size: clamp(1.85rem, 2.5vw, 2.6rem); font-weight: 600; }
+.con-dash-grid { gap: 1.25rem; }
+.con-dash-grid > * { min-width: 0; }
+.btn { border-radius: 9px; min-height: 40px; font-weight: 550; }
+.btn-icon { min-width: 40px; }
+.btn-primary { box-shadow: 0 2px 4px rgb(90 21 48 / 14%); }
+.form-input, .form-select, .form-textarea { border-radius: 9px; min-height: 44px; }
+.form-label { font-weight: 550; }
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid #781b3d; outline-offset: 3px; }
+.modal { overflow: auto; max-height: calc(100dvh - 2rem); }
+.modal-header { background: #f9fafc; }
+.modal-footer { background: #f9fafc; gap: .75rem; }
+.home-hero { background: radial-gradient(ellipse at 95% 0%, #e9edf6 0%, transparent 55%), #fff; }
+.home-hero-inner { gap: clamp(2rem, 5vw, 5rem); }
+.home-hero-title { letter-spacing: -.045em; }
+.home-hero-facts { border: 1px solid var(--finish-border); background: #fff; border-radius: var(--finish-radius); padding: 1rem; box-shadow: var(--finish-shadow); }
+.home-preview-frame { border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgb(28 40 62 / 13%); }
+.home-categories { gap: .75rem; }
+.home-category { border: 1px solid var(--finish-border); border-radius: 12px; padding: 1rem; background: white; }
+.live-state { min-height: 44vh; width: 100%; display: grid; place-content: center; justify-items: center; text-align: center; padding: 2rem; gap: .75rem; }
+.live-state h1 { font-size: 1.4rem; font-weight: 600; }
+.live-state p { max-width: 42ch; color: #58657a; }
+.live-spinner { width: 2rem; height: 2rem; border: 3px solid #dce1e8; border-top-color: #781b3d; border-radius: 50%; animation: resq-spin .85s linear infinite; }
+@keyframes resq-spin { to { transform: rotate(360deg); } }
+.live-radius { display: flex; gap: .4rem; align-items: center; min-width: 0; }
+.live-radius select { min-width: 7rem; }
+.report-image-manager { display: grid; gap: .75rem; }
+.report-image-manager img { object-fit: cover; max-height: 180px; border-radius: 8px; }
+@media (max-width: 48rem) {
+  .workspace-label { display: none; }
+  .con-head { padding: 1rem; }
+  .con-figures { gap: .6rem; }
+  .con-figure { padding: .9rem; }
+  .con-toolbar { padding: .75rem; }
+  .home-hero-facts { padding: .75rem; }
+  .mx-hfilters-status { flex-wrap: wrap; }
+  .live-radius { flex: 1 1 8rem; }
+  .live-radius select { width: 100%; }
+  .modal { max-height: 92dvh; }
+}
+@media (prefers-reduced-motion: reduce) { .live-spinner { animation: none; } }

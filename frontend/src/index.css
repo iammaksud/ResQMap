@@ -1,0 +1,44 @@
+/* ==========================================================================
+   ResQMap styles: entry file  (Redesign R1: "Atlas" foundation)
+   This file only loads the other style files, in this order.
+
+   1. Fonts (Google Fonts): Geist (interface), Geist Mono (data),
+      Instrument Serif (titles). Offline, system fonts are used.
+   2. Tailwind CSS v4 (the 4-line form of the one-line import)
+   3. Foundation: tokens, base typography, layout system   <- R1
+   4. Areas of the app (rewritten in R3 to R7; public pages in R4,
+      signed-in user pages in R5: styles/user.css, both maps in R6:
+      styles/map.css, loaded after the other area files so its
+      category colours replace the older ones in hazards.css)
+   5. Shared components                                    <- R2
+      Loaded last so the shared component rules win over older copies
+      of the same classes that are still inside the area files.
+   ========================================================================== */
+
+@layer theme, base, components, utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&family=Instrument+Serif:ital@0;1&display=swap");
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Foundation */
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/layout.css";
+
+/* App areas */
+@import "./styles/navigation.css";
+@import "./styles/home.css";
+@import "./styles/public.css";
+@import "./styles/auth.css";
+@import "./styles/dashboard.css";
+@import "./styles/hazards.css";
+@import "./styles/admin.css";
+@import "./styles/user.css";
+@import "./styles/map.css"; /* after hazards.css and user.css: its map colours win */
+
+/* Shared components */
+@import "./styles/components.css";
+@import "./styles/premium.css";
